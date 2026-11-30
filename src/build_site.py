@@ -57,7 +57,7 @@ NOTEBOOK_BLURBS = {
     "06_model_contest": "Nine model types tuned fairly with nested cross-validation, a corrected test of the "
                         "differences, a stacked ensemble, and why the page keeps its model.",
 }
-DOCS = ["OVERVIEW", "GLOSSARY", "FINDINGS", "MILESTONES", "ENHANCEMENTS_AND_BUGS", "DECISIONS", "MODEL_CARD"]
+DOCS = ["OVERVIEW", "GLOSSARY", "FINDINGS", "MILESTONES", "ENHANCEMENTS_AND_BUGS", "DECISIONS", "MODEL_CARD", "DISASTER_RECOVERY"]
 
 PAGE_CSS = """
 :root { --bg:#f6f5f1; --surface:#fff; --ink:#1c211e; --muted:#4a524d; --line:#e2e0d8; --accent:#2E6A4C; --code:#f3f2ec; }

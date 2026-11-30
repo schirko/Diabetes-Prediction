@@ -43,6 +43,7 @@ Last updated: 2026-11-24
 | E32 | Published model switched to curves for glucose, BMI and age, with extremes held at the 1st and 99th percentiles; the app runs it from lookup tables | M3 | Done |
 | E33 | Documentation for non-analysts: a five-minute overview, a glossary, plain-language summaries on every finding and notebook, and a reworked project page (how it works, 100-women picture, findings told as a story with how to read each chart) | M3 | Done |
 | E34 | Presentation: a plan (PRESENTATION_PLAN.md), then a 12-slide deck for non-analysts in HTML, PowerPoint and PNG (plus PDF), linked from the project page; modelled on the meat-prices deck | M11 | In progress: plan drafted 2026-11-25 |
+| E35 | Disaster-recovery runbook (`DISASTER_RECOVERY.md`): what exists, where it is kept, how to rebuild the PC, the page and the VPS side from nothing; a test keeps it current; exact package versions saved in `requirements-lock.txt` | M11 (side task) | Done |
 
 ## Bugs
 

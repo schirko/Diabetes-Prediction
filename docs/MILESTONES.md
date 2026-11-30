@@ -171,4 +171,7 @@ Same approach as the meat-prices project.
 4. Run `python -m src.evaluate`, `python -m src.run_notebooks`, `python -m pytest`, `python -m src.build_site`.
 5. Update the documents: FINDINGS.md (rewrite any answer the milestone changed, plain-language line first), OVERVIEW.md
    (the five-minute version), GLOSSARY.md (any new term), this file, the tracker and DECISIONS.md. Give the new notebook a
-   plain-language summary. Commit.
+   plain-language summary.
+6. Update `docs/DISASTER_RECOVERY.md` if the milestone added a command, package, setting, outside data file, git-ignored item or
+   publishing step (the test `tests/test_disaster_recovery_doc.py` fails if it was missed), then run `python tools/freeze_lock.py`
+   to refresh `requirements-lock.txt` and bump "Last reviewed". Commit.

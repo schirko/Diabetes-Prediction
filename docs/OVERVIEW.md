@@ -152,7 +152,7 @@ the ranking travels and the numbers do not. Only 37 of the 961 women have diabet
     no groups in it and do not hold steady, and adding them to the model does not help. Odd records are easy to find (the
     insulin of 846 and skinfold of 99 stand out) but removing them changes nothing. The page now warns when the numbers
     you enter are unlike the women the model learned from.
-12. **Someone else can rebuild and check it.** A one-page [model card](MODEL_CARD.md) says what the model is for and where it
+12. **Someone else can rebuild and check it, even from nothing.** A [disaster-recovery runbook](DISASTER_RECOVERY.md) lists every piece, where it is kept and the rebuild steps. A one-page [model card](MODEL_CARD.md) says what the model is for and where it
     breaks. Every push to GitHub re-runs the tests and rebuilds the page automatically, and every evaluation run is recorded
     so any change in a number can be traced.
 

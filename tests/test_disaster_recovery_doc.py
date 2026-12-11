@@ -60,7 +60,7 @@ def test_every_outside_data_file_is_in_the_runbook():
 
 def test_pieces_that_must_stay_in_the_runbook():
     for must in ["ci.yml", "requirements-lock.txt", "tools/freeze_lock.py", "scott/diabetes-prediction", "Disaster-Recovery.md",
-                 "Last reviewed"]:
+                 "Last reviewed", "deck/dist", "playwright install chromium"]:
         assert must in DOC, must
     for path in ["reports/metrics.json", "data/diabetes.csv", "data/nhanes_women.csv"]:
         assert (ROOT / path).exists(), path

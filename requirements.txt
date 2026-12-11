@@ -24,5 +24,10 @@ nbclient
 # Site build
 markdown
 pygments
+# Presentation (python -m deck.build; also run: python -m playwright install chromium)
+python-pptx
+img2pdf
+playwright
 # Tests
 pytest
+pypdf

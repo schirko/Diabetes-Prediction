@@ -4,7 +4,7 @@ A short, standard description of the published model: what it is for, what it is
 breaks. Written for a reader who has not seen the rest of the project. The numbers come from
 [FINDINGS.md](FINDINGS.md) and are checked against `reports/metrics.json` by a test, so they cannot drift.
 
-Last updated: 2026-11-24, after Milestone 10.
+Last updated: 2026-11-29. A [12-slide presentation](https://schirko.com/scott/diabetes-prediction/deck/diabetes-prediction-deck.html) tells the whole project in a few minutes.
 
 ## The model in one paragraph
 

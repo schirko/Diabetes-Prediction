@@ -16,7 +16,7 @@ Item numbers (E08, B10) refer to [ENHANCEMENTS_AND_BUGS.md](ENHANCEMENTS_AND_BUG
 | M8 | External validation | Done 2026-11-23 | Does it work on people who are not in this dataset? | 10 |
 | M9 | Unsupervised structure | Done 2026-11-23 | Are there natural groups or odd records the labels don't show? | 11 |
 | M10 | Production polish | Done 2026-11-24 | Could someone else rebuild, test and trust this? | none |
-| M11 | Presentation | In progress: plan written, awaiting review | Can the whole project be told in 12 slides to a non-analyst? | none |
+| M11 | Presentation | Done 2026-11-29 | Can the whole project be told in 12 slides to a non-analyst? | none |
 
 ## M1. Honest baseline and first app (done)
 
@@ -159,9 +159,12 @@ Same approach as the meat-prices project.
   what the model does (100 women) → what drives risk → the model contest → the cut-off trade-off → who it serves
   less well → does it work elsewhere → verdict and limits.
 - E34: build the deck from the plan and publish it as HTML, PowerPoint (.pptx) and PNG slide images (PDF too), linked
-  from the project page. Every number is checked against FINDINGS.md at build time.
+  from the project page. Every number is checked against FINDINGS.md at build time. **Done 2026-11-29:** 12 slides plus a
+  5-slide appendix, written once in `deck/slides.py` and generated as HTML (arrow keys, speaker notes), PNG images, PDF
+  and PowerPoint with notes. The plan's defaults were used (D36). Every number is computed from `reports/` and checked in
+  `deck/checks.py` and `tests/test_deck.py`.
 
-**Exit check:** the deck downloads in every format, opens cleanly, and every number matches FINDINGS.md.
+**Exit check:** the deck downloads in every format, opens cleanly, and every number matches FINDINGS.md. Met 2026-11-29.
 
 ## How milestones are run
 

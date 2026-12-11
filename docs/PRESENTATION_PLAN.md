@@ -4,7 +4,7 @@ The plan for a 12-slide deck that tells the whole project to someone who is not 
 built. Once this plan is approved, the deck is built from it as HTML, PowerPoint (.pptx), PNG slide images and PDF, and linked
 from the project page with download buttons, the same way as the meat-prices deck.
 
-Last updated: 2026-11-25. Status: **draft for review, nothing built yet.**
+Last updated: 2026-11-29. Status: **built** with the defaults below (D36). Two small changes from the plan: slide 11 says the risks ran "over 6 times too high" (25% against 3.9% is 6.6 times), and the title and "how sure" slides use one worked example woman whose risk and range are computed from the model.
 
 ## Who it is for, and what it has to do
 

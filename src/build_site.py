@@ -360,6 +360,11 @@ def build():
             name, name.replace("_", " ").title())
         (out / "docs" / f"{name}.html").write_text(shell(title, md(text)), encoding="utf-8")
 
+    deck = ROOT / "deck" / "dist"
+    if not (deck / "diabetes-prediction-deck.html").exists():
+        raise SystemExit("deck/dist is missing. Run: python -m deck.build (see docs/DISASTER_RECOVERY.md)")
+    shutil.copytree(deck, out / "deck", ignore=shutil.ignore_patterns("png"))      # the page links the HTML, PDF, PPTX and ZIP
+
     data = {
         "model": {k: model[k] for k in ["features", "median", "base_logit", "grid", "contribution", "range"]},
         "labels": LABELS,

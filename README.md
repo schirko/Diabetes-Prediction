@@ -52,6 +52,7 @@ Every finding, organised by question and marked by how solid it is, is in [docs/
 | `docs/DECISIONS.md` | Why things are the way they are |
 | `docs/DISASTER_RECOVERY.md` | How to rebuild the project, its page and the publishing path from nothing; kept current by a test |
 | `tools/freeze_lock.py` | Saves the exact package versions to `requirements-lock.txt` |
+| `deck/` | Milestone 11: the presentation. Slide definitions, visuals and the build (`python -m deck.build`); the finished files are in `deck/dist/` |
 | `docs/MODEL_CARD.md` | The model on one page: intended use, limits, performance by group (Milestone 10) |
 | `src/tracking.py` | Milestone 10: logs each evaluation run with MLflow |
 | `.github/workflows/ci.yml` | Milestone 10: re-runs the tests and rebuilds the page on every push |
@@ -66,6 +67,7 @@ python -m src.evaluate          # scores every model, writes reports/
 python -m src.run_notebooks     # re-runs the notebooks so outputs match the code
 python -m pytest                # checks
 python -m src.build_site        # writes the site to SITE_DIR (see .env.example)
+python -m deck.build            # rebuilds the presentation in deck/dist/ (needs: python -m playwright install chromium)
 mlflow ui --backend-store-uri sqlite:///mlflow.db   # browse past evaluation runs (after running evaluate)
 ```
 

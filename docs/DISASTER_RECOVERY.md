@@ -14,7 +14,7 @@ project could follow it.
   server's volume and backups. This file covers this project's own pieces and how its page reaches the VPS.
 - Related: [OVERVIEW.md](OVERVIEW.md) · [MILESTONES.md](MILESTONES.md) · [DECISIONS.md](DECISIONS.md) · [MODEL_CARD.md](MODEL_CARD.md)
 
-Last reviewed: 2026-11-29
+Last reviewed: 2026-11-29 (after Milestone 11)
 
 ---
 
@@ -29,6 +29,7 @@ Last reviewed: 2026-11-29
 | Outside data, small table | `data/nhanes_women.csv` (961 women) | GitHub + your PC | Git, or rebuilt from the raw files below |
 | Results | `reports/` (`metrics.json`, `model.json`, `oof.csv`, `bootstrap.json`, `reach.json`, `m4_contest.json`, `m7_coverage.json`, `m9_maps.csv`) | GitHub + your PC | Git, or `python -m src.evaluate` (about 4 minutes) |
 | Automatic checks | `.github/workflows/ci.yml` | GitHub + your PC | Git |
+| **Presentation** | `deck/` (slide definitions, visuals, build) and the finished files in `deck/dist/` (HTML, PDF, PowerPoint, slide images) | GitHub + your PC; copied into the site by `build_site` | Git, or `python -m deck.build` (needs Chromium: `python -m playwright install chromium`) |
 | Published page | The generated site: `index.html`, `docs/`, `notebooks/`, `images/` | GitHub `schirko/Schirko` under `scott/diabetes-prediction/` + your PC; served from the VPS | `python -m src.build_site` (section 5) |
 | **Raw NHANES files** | `data/nhanes/*.xpt` (7 files) | **Your PC only** (git-ignored) | Download again (section 4, step 7) |
 | **Run history** | `mlflow.db`, `mlartifacts/` and `mlruns/` (older runs) | **Your PC only** (git-ignored) | Not recoverable; a new evaluation starts a new history |
@@ -114,6 +115,7 @@ used 3.13. All three work. If a package has no build for a newer Python than 3.1
    python -m src.run_notebooks
    python -m src.build_site
    ```
+   (`build_site` copies the finished presentation from `deck/dist/`. To regenerate the presentation itself, run `python -m playwright install chromium` once, then `python -m deck.build`.)
    `evaluate` takes about 4 minutes. It starts a new run history in `mlflow.db`. Afterwards `git status` should show the
    files in `reports/` unchanged or changed in the last decimals only (section 7).
 7. **Only if `data/nhanes_women.csv` is also gone**, rebuild it from the raw CDC files. Download these seven files
@@ -143,6 +145,16 @@ git commit -m "Diabetes prediction page: rebuild"
 git push
 ```
 Coolify redeploys the Schirko app on a push to `master`. Wait for the deploy to finish, then run the checks in section 10.
+
+**B1b. The presentation is missing or wrong.** It is generated from `deck/slides.py` (text and notes), `deck/visuals.py` (the pictures)
+and `reports/` (every number). Never edit `deck/dist/` by hand. After a change, or after a new evaluation run, regenerate it and republish:
+```powershell
+python -m playwright install chromium
+python -m deck.build
+python -m src.build_site
+```
+`deck.build` stops if a number no longer matches the values quoted in FINDINGS.md (`deck/checks.py`). `build_site` stops if `deck/dist/`
+is missing. The PNG, PDF and PowerPoint files need Chromium only to be generated; once committed, the site build needs no browser.
 
 **B2. The build refuses to run.** The build stops with a message if a chart is missing, a `{{token}}` is unfilled, or
 `reports/` is out of date. Fix what it names. If `reports/` is missing, run `python -m src.evaluate` first.
@@ -230,5 +242,6 @@ a very unusual set of numbers (for example blood pressure 30, BMI 55, age 67) sh
 
 | Date | Change |
 |---|---|
+| 2026-11-29 | Milestone 11: added the presentation (`deck/`, `deck/dist/`), its three packages (`python-pptx`, `img2pdf`, `playwright`) and the one-time `python -m playwright install chromium`. |
 | 2026-11-29 | Python 3.14.7 confirmed as the working version; lock file made (185 packages); full re-run reproduced the published results. |
 | 2026-11-29 | Created: inventory of every piece and where it is kept, the list of files that exist only on your PC, rebuild steps for a lost PC, a lost page, and a total loss, how to get the same numbers back, how the page reaches the VPS, upkeep rules and a test that keeps commands, ignored files, settings and outside data files listed. Added `tools/freeze_lock.py` and `requirements-lock.txt`. |

@@ -319,17 +319,69 @@ def per_100(counts) -> list:
     return out
 
 
-def roadmap_rows() -> str:
-    """Pull the summary table out of docs/MILESTONES.md so the page can't disagree with it."""
+def milestones() -> list:
+    """Parse the summary table in docs/MILESTONES.md: one dict per milestone (num, name, status, done, question)."""
     rows = []
     for line in (ROOT / "docs" / "MILESTONES.md").read_text(encoding="utf-8").splitlines():
         m = re.match(r"\|\s*(M\d+)\s*\|([^|]+)\|([^|]+)\|([^|]+)\|", line)
         if m:
             num, name, status, question = (s.strip() for s in m.groups())
-            cls = "pill done" if status.startswith("Done") else "pill"
-            rows.append(f'<tr><td><b>{num}</b> {html.escape(name)}</td><td>{html.escape(question)}</td>'
-                        f'<td><span class="{cls}">{html.escape(status.split(" ")[0])}</span></td></tr>')
-    return "\n".join(rows)
+            done = re.match(r"Done\s+(\d{4}-\d{2}-\d{2})", status)
+            rows.append({"num": num, "name": name, "status": "Done" if status.startswith("Done") else
+                         ("In progress" if status.lower().startswith("in progress") else status.split(":")[0].strip()),
+                         "done": done.group(1) if done else "", "question": question})
+    return rows
+
+
+def fmt_date(iso: str) -> str:
+    return dt.date.fromisoformat(iso).strftime("%b %d, %Y").replace(" 0", " ") if iso else ""
+
+
+def milestone_line(rows=None) -> str:
+    """One line for the top of the page, e.g. 'Milestone 4 of 11 · Model zoo' or 'All 11 milestones done · last: M11 Presentation'."""
+    rows = rows or milestones()
+    total = len(rows)
+    active = [r for r in rows if r["status"] != "Done"]
+    if active:
+        r = active[0]
+        return f"Milestone {r['num'][1:]} of {total} \u00b7 {r['name']}"
+    last = rows[-1]
+    return f"All {total} milestones done \u00b7 last: {last['num']} {last['name']} ({fmt_date(last['done'])})"
+
+
+def roadmap_rows() -> str:
+    """The roadmap table on the page, built from docs/MILESTONES.md so the page can't disagree with it."""
+    out = []
+    for r in milestones():
+        cls = "pill done" if r["status"] == "Done" else "pill"
+        out.append(f'<tr><td><b>{r["num"]}</b> {html.escape(r["name"])}</td><td>{html.escape(r["question"])}</td>'
+                   f'<td><span class="{cls}">{html.escape(r["status"])}</span></td>'
+                   f'<td class="when">{html.escape(fmt_date(r["done"]) or "\u2014")}</td></tr>')
+    return "\n".join(out)
+
+
+NOTEBOOK_INDEX_CSS = """<style>
+.nbidx { list-style:none; padding:0; margin:18px 0; }
+.nbidx li { background:var(--surface); border:1px solid var(--line); border-radius:12px; padding:12px 16px; margin:10px 0; }
+.nbidx a { font-weight:600; text-decoration:none; }
+.nbidx .num { display:inline-block; min-width:1.8em; color:var(--muted); font-weight:600; }
+.nbidx p { margin:4px 0 0 1.8em; color:var(--muted); font-size:15px; }
+</style>"""
+
+
+def notebook_index(entries) -> str:
+    """notebooks/index.html: every notebook, one line each. entries = [(stem, title)]."""
+    lis = "\n".join(
+        f'<li><a href="/scott/{SLUG}/notebooks/{stem}.html"><span class="num">{i}</span>{html.escape(title)}</a>'
+        f'<p>{html.escape(NOTEBOOK_BLURBS.get(stem, ""))}</p></li>' for i, (stem, title) in enumerate(entries, 1))
+    body = (f'{NOTEBOOK_INDEX_CSS}<h1>The notebooks</h1>\n'
+            f'<p>The data work, one Jupyter notebook per question, in the order it was done. Every notebook opens with a '
+            f'plain-language summary, then shows each step: what we are looking for, the code, its result, how to read it, '
+            f'what it means and what comes next. They are re-run from scratch by one command, so the results match the code.</p>\n'
+            f'<ol class="nbidx">\n{lis}\n</ol>\n'
+            f'<p><a href="/scott/{SLUG}/#notebooks">Back to the project page</a> \u00b7 '
+            f'<a href="/scott/{SLUG}/#roadmap">Milestones</a> \u00b7 <a href="{REPO_URL}">Code on GitHub</a></p>')
+    return shell("Notebooks", body)
 
 
 def build():
@@ -344,14 +396,17 @@ def build():
     (out / "docs").mkdir()
     figures.save_all(out / "images")
 
-    items = []
+    items, index_entries = [], []
     for i, path in enumerate(sorted((ROOT / "notebooks").glob("*.ipynb")), 1):
         title, page = render_notebook(path)
         (out / "notebooks" / f"{path.stem}.html").write_text(page, encoding="utf-8")
         title = re.sub(r"^\d+\.\s*", "", title)
+        index_entries.append((path.stem, title))
         items.append(f'  <li><a href="notebooks/{path.stem}.html"><span class="num">{i}</span>'
                      f'<span class="nbtitle">{html.escape(title)}</span></a>'
                      f'<span class="blurb">{html.escape(NOTEBOOK_BLURBS.get(path.stem, ""))}</span></li>')
+
+    (out / "notebooks" / "index.html").write_text(notebook_index(index_entries), encoding="utf-8")
 
     for name in DOCS:
         text = (ROOT / "docs" / f"{name}.md").read_text(encoding="utf-8")
@@ -381,7 +436,9 @@ def build():
     }
     page = (ROOT / "site_template" / "index.html").read_text(encoding="utf-8")
     page = page.replace("__DATA__", json.dumps(data, separators=(",", ":")))
-    fill = tokens(metrics) | {"notebook_list": "\n".join(items), "roadmap_rows": roadmap_rows()}
+    rows = milestones()
+    fill = tokens(metrics) | {"notebook_list": "\n".join(items), "roadmap_rows": roadmap_rows(),
+                              "milestone_line": milestone_line(rows), "milestone_total": str(len(rows))}
     for key, value in fill.items():
         page = page.replace("{{" + key + "}}", value)
     left = re.findall(r"\{\{\w+\}\}", page)

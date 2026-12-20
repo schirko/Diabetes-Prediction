@@ -65,6 +65,9 @@ table.road { width: 100%; border-collapse: collapse; background: var(--surface);
 table.road th, table.road td { text-align: left; padding: 9px 14px; border-bottom: 1px solid var(--line); vertical-align: top; }
 table.road th { font-size: 12.5px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
 table.road tr:last-child td { border-bottom: 0; }
+.progress { margin: 10px 0 4px; font-size: 14.5px; font-weight: 600; }
+.progress a { text-decoration: none; background: #e7efe9; color: var(--accent); border-radius: 999px; padding: 3px 12px; }
+.road td.when { white-space: nowrap; color: var(--muted); font-size: 14px; }
 .pill { display: inline-block; font-size: 12.5px; font-weight: 600; padding: 2px 9px; border-radius: 999px; border: 1px solid var(--line); white-space: nowrap; }
 .pill.done { background: #2E6A4C; border-color: #2E6A4C; color: #fff; }
 /* how it works */
@@ -166,6 +169,7 @@ footer { margin: 64px 0 40px; padding-top: 20px; border-top: 1px solid var(--lin
 
 <header>
   <div class="kicker">Machine learning project · Pima diabetes data, 768 women</div>
+  <p class="progress"><a href="/scott/{{slug}}/#roadmap">{{milestone_line}}</a></p>
   <h1>{{project_name}}</h1>
   <p class="lede">Can six routine measurements tell which women are likely to develop diabetes in the next five years,
   well enough to decide who should get a follow-up blood test? This started as a college project that claimed 81%
@@ -552,7 +556,7 @@ is, see the <a href="docs/FINDINGS.html">findings</a>. Unfamiliar word? Try the 
 <div class="reading">
   <a href="docs/OVERVIEW.html"><span>5 minutes</span><b>Start here</b>The whole project in plain English: the question, the data, how good the model is and what it can't do.</a>
   <a href="docs/FINDINGS.html"><span>15 minutes</span><b>Findings</b>Every conclusion, one question at a time, with how solid it is and where the evidence is.</a>
-  <a href="#notebooks"><span>An hour</span><b>The notebooks</b>Each step of the analysis: the code, the result, how to read it and what it means.</a>
+  <a href="/scott/{{slug}}/notebooks/"><span>An hour</span><b>The notebooks</b>Each step of the analysis: the code, the result, how to read it and what it means.</a>
   <a href="docs/GLOSSARY.html"><span>Any time</span><b>Glossary</b>Every technical word on this site, explained with an example from this project.</a>
   <a href="deck/diabetes-prediction-deck.html"><span>12 slides</span><b>The presentation</b>The whole project as a slide deck for a non-analyst, with speaker notes and an appendix.</a>
 </div>
@@ -562,15 +566,15 @@ is, see the <a href="docs/FINDINGS.html">findings</a>. Unfamiliar word? Try the 
 <h2 id="notebooks">The analysis, step by step</h2>
 <p class="note">Each notebook opens with a plain-language summary, then shows every step: what we're looking for, the code, its
 result, how to read it, what it means and what comes next. They are re-run from scratch by one command, so the results always
-match the code.</p>
+match the code. <a href="/scott/{{slug}}/notebooks/">See the notebook index</a>.</p>
 <ul class="nbs">
 {{notebook_list}}
 </ul>
 
 <h2 id="roadmap">Where it goes next</h2>
-<p class="note">The project was planned as ten milestones, written before the work, plus a closing presentation. Each one answers a specific question.</p>
+<p class="note">The project was planned as {{milestone_total}} milestones, written before the work. Each one answers a specific question.</p>
 <table class="road">
-<tr><th>Milestone</th><th>Question</th><th>Status</th></tr>
+<tr><th>Milestone</th><th>Question</th><th>Status</th><th>Done</th></tr>
 {{roadmap_rows}}
 </table>
 <p style="margin-top:14px"><a href="docs/OVERVIEW.html">Start here</a> · <a href="docs/FINDINGS.html">Findings</a> · <a href="docs/MILESTONES.html">Full roadmap</a> ·

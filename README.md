@@ -40,7 +40,7 @@ Every finding, organised by question and marked by how solid it is, is in [docs/
 | `src/evaluate.py` | Runs the whole evaluation, writes `reports/` |
 | `src/figures.py` | Charts shared by the notebooks and the site |
 | `src/run_notebooks.py` | Re-runs every notebook top to bottom |
-| `src/build_site.py` | Builds the static project site into `SITE_DIR` |
+| `src/build_site.py` | Builds the static project site into `SITE_DIR`, including the milestone line, the roadmap table and `notebooks/index.html` |
 | `notebooks/` | The analysis, in order. Code, result, how to read it, what it means |
 | `site_template/index.html` | Template for the project page and the in-browser model |
 | `docs/OVERVIEW.md` | Start here: the project in plain English |

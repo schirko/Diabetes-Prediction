@@ -1,72 +1,100 @@
 # Enhancements and bugs
 
-One numbered list for everything done and planned. Refer to items by number (E08, B10).
-Numbers are never reused. Milestones are described in [MILESTONES.md](MILESTONES.md).
+The one task list for this project. Refer to items by number (E08, B10). Numbers are never reused or renumbered.
+Milestones are described in [MILESTONES.md](MILESTONES.md); the Desk's format of them is [Site-Milestones.md](Site-Milestones.md).
 
-Last updated: 2026-11-24
+**Priority:** High = do next, or it blocks something or carries risk; Medium = planned, matters for the portfolio or for safety; Low = nice to have.
+Old items closed before 2026-12-24 show "—" for Priority and, where the date was not written down, for Closed.
+An item that needs the owner starts "Owner:". An item that is feedback for IntelliDec Desk starts "Desk:".
 
-## Enhancements
+Last updated: 2026-12-24 (converted to this format; earlier history is in the Closed table)
 
-| ID | Enhancement | Milestone | Status |
+## Open
+
+| # | Type | Description | Priority |
 |---|---|---|---|
-| E01 | Treat impossible zeros (glucose, blood pressure, skinfold, insulin, BMI) as missing values | M1 | Done |
-| E02 | Leak-free pipelines: gap filling and rescaling are learned inside each training fold | M1 | Done |
-| E03 | Score every model on the same 50 cross-validation splits; report AUC, Brier score and sensitivity, not accuracy alone | M1 | Done |
-| E04 | "Lucky split" demonstration: the original recipe on 200 random splits | M1 | Done |
-| E05 | Screening cut-off, calibration check, glucose-rule benchmark, results by age band | M1 | Done |
-| E06 | In-browser risk explorer (model runs in JavaScript, no server) | M1 | Done |
-| E07 | Project page, lean notebook export, one-command build, parity tests | M1 | Done |
-| E08 | Compare missing-data strategies: median, missing flags, nearest neighbours, iterative, native, drop columns; test whether hidden readings can be guessed back | M2 | Done |
-| E09 | Multiple imputation: how much one person's risk moves because of guessed insulin (30 fills, 53 women change sides of the cut-off) | M2 | Done |
-| E10 | Splines, interactions (age by glucose) and log transforms; curves for glucose, BMI and age won (AUC 0.853 vs 0.838) | M3 | Done |
-| E11 | Explainable Boosting Machine (0.841) and monotonic-constraint boosting (0.832); neither beat the curves | M3 | Done |
-| E12 | Tuned SVM, k-NN, XGBoost, random forest, gradient boosting, neural network and curves in nested cross-validation (Optuna); none beat the published model | M4 | Done |
-| E13 | Formal model comparison (corrected resampled t-test); only k-NN clearly worse; curves vs straight lines downgraded to likely (p = 0.16) | M4 | Done |
-| E14 | Stacked ensemble of four model types; 0.849, no better than the curves model alone | M4 | Done |
-| E15 | Class weights vs SMOTE vs cut-off moving. Neither rebalancing trick beat moving the cut-off (same 152 to 154 false alarms to catch 85%), and both distort the risks | M5 | Done |
-| E16 | Decision-curve analysis and a cost-based cut-off: cut-off = 1 / (1 + cost ratio); the page offers 2x, 5x (default) and 10x | M5 | Done |
-| E17 | Permutation importance, partial-dependence and ICE curves, SHAP checked against the exact contributions, and a boosted-tree model ranked the same way; BMI plateau tested (shape real, benefit likely) | M6 | Done |
-| E18 | Counterfactual explanations in the app: the "What would change this?" box (smallest glucose or BMI drop that clears a flagged woman) | M6 | Done |
-| E19 | Bootstrap interval around each individual estimate, shown on the page, checked by a coverage simulation (covers 91% against the 95% label) | M7 | Done |
-| E20 | Conformal prediction with a "too uncertain to call" outcome, shown on the page at the 90% and 80% levels, guarantee verified on 300 splits | M7 | Done |
-| E21 | External validation on a different population: frozen model on 961 NHANES women (ranking holds, AUC 0.88; risks far too high) | M8 | Done |
-| E22 | Population-shift measurement (domain AUC 0.92), recalibration by one shift, subgroup checks by age and ethnic group | M8 | Done |
-| E23 | Clustering and low-dimensional maps (PCA, UMAP): one cloud, no stable groups; groups and distances do not improve AUC | M9 | Done |
-| E24 | Anomaly detection as a data-quality check (three methods, known extremes found); removing odd records changes nothing; page notice for unusual inputs | M9 | Done |
-| E25 | Model card (`docs/MODEL_CARD.md`), with a test that keeps its numbers in step with the metrics | M10 | Done |
-| E26 | GitHub Actions: tests and a full page build on every push; notebooks re-run on demand | M10 | Done |
-| E27 | Experiment tracking with MLflow: every evaluation run logged (settings, headline numbers, files, Git commit) | M10 | Done |
-| E28 | Optional Streamlit or FastAPI version on the VPS | M10 | Dropped: the static page already runs the model in the browser with no server (D34); can be revived if a live API is wanted |
-| E29 | Re-test insulin in a form that should matter: log scale and combined with glucose (insulin resistance), on women who have a reading; added nothing | M3 | Done |
-| E30 | Published model reduced to six inputs (insulin and skinfold left out); app, page numbers and tests follow the current model | M2 | Done |
-| E31 | Cut-offs set separately by age band (fix for B12). Tested; one shared cost-based cut-off does as well or better, so not adopted | M5 | Done (not needed) |
-| E32 | Published model switched to curves for glucose, BMI and age, with extremes held at the 1st and 99th percentiles; the app runs it from lookup tables | M3 | Done |
-| E33 | Documentation for non-analysts: a five-minute overview, a glossary, plain-language summaries on every finding and notebook, and a reworked project page (how it works, 100-women picture, findings told as a story with how to read each chart) | M3 | Done |
-| E34 | Presentation: a plan (PRESENTATION_PLAN.md), then a 12-slide deck for non-analysts in HTML, PowerPoint and PNG (plus PDF), linked from the project page; modelled on the meat-prices deck | M11 | Done 2026-11-29 |
-| E35 | Disaster-recovery runbook (`DISASTER_RECOVERY.md`): what exists, where it is kept, how to rebuild the PC, the page and the VPS side from nothing; a test keeps it current; exact package versions saved in `requirements-lock.txt` | M11 (side task) | Done |
+| E36 | Enhancement | Write Project-Brief.md (what the project is for, who it is for, what done looks like), after the fact | Medium |
+| E37 | Enhancement | Write Fallback-Guide.md: rebuild the code and local setup from scratch; link to DISASTER_RECOVERY.md. Keep it out of the published docs list (the site folder is public) | Medium |
+| E38 | Enhancement | Write Training-Guide.md: set up and run the project from a known-good state, step by step, and a monthly Upkeep list (updates, audit) | Medium |
+| E39 | Enhancement | Write Learning-Guide.md in plain language, with a "Rules for working on this project" section (one line each, with why) | Medium |
+| E40 | Enhancement | Owner: OK to rename ENHANCEMENTS_AND_BUGS.md to Enhancements-and-Bugs.md (the name the Desk reads). It touches `src/build_site.py`, the page template and links, so it waits for the owner's OK | Medium |
+| E41 | Enhancement | Desk: instructions v15 say the owner's name may appear on pages of the employer portfolio, but this project's published docs (docs/*.md) are also its documents and must use "the owner". Suggest the standard say which rule wins for documents published on the portfolio | Low |
+| E42 | Enhancement | Desk: the Docs letter lists Docs standard and Instructions lines but not the Security checklist line, while the instructions require all three. Suggest the letter lists all three | Low |
+| E43 | Enhancement | Desk: a project that publishes its docs on a public portfolio page needs a rule on which documents stay out of the published list (Security.md, Fallback-Guide.md, Disaster-Recovery.md). Suggest one line in the standard | Medium |
+| E44 | Enhancement | Self-host the two page fonts instead of loading them from Google (S24, S40); removes an outside processor | Medium |
+| E45 | Enhancement | Move the page's one inline script and one inline style into files so the host can set a strict Content-Security-Policy (S11, S23) | Medium |
+| E46 | Enhancement | Raise the image library to a fixed release when one is published, and re-run pip-audit on the lock file monthly (S21) | Low |
+| E47 | Enhancement | Dated update run: `pip list --outdated`, raise pins on purpose, run tests, refresh `requirements-lock.txt`, record the date. Also line up the CI Python version (3.12) with the PC (3.14.7) or record why they differ (S20) | Medium |
+| E48 | Enhancement | Fresh-clone restore test, dated: clone the repo, install, run the tests and the page build; record the date and result in DISASTER_RECOVERY.md section 13 (S34) | Medium |
+| E49 | Enhancement | Owner: on GitHub, check the repository is public or private as intended, turn on Dependabot alerts, check deploy keys and tokens; record the date (S46) | High |
+| E50 | Enhancement | Owner: list the listening ports on the PC while `mlflow ui` and PyCharm's Jupyter are running, and record only the Python, MLflow and Jupyter lines (S53) | Medium |
+| E51 | Enhancement | After the host (Schirko) records its header and TLS checks, re-check this project's pages live and record the date; add a ZAP baseline scan if the host does one (S36) | Low |
+| E52 | Enhancement | Names sweep: change the owner's name to "the owner" in this project's documents and README, keeping paths, URLs and account IDs and keeping quoted history as the instructions say (see E41 for the published docs) | Low |
+| E53 | Enhancement | Owner: the seven old copies of these documents in the Claude project's files (last updated 2026-11-29) are out of date; replace each with a one-line pointer to the local file, or delete them | Low |
+| E54 | Enhancement | Add a test that keeps Site-Milestones.md in step with MILESTONES.md (same milestones, same status and dates) | Low |
 
-## Bugs
+## Closed
 
-B01 to B09 were found in the original college notebook (`Diabetes.ipynb`) and are fixed in the rebuild.
-The original file is kept unchanged as the "before".
+| # | Type | Description | Priority | Closed |
+|---|---|---|---|---|
+| E01 | Enhancement | Treat impossible zeros (glucose, blood pressure, skinfold, insulin, BMI) as missing values [M1] | — | — |
+| E02 | Enhancement | Leak-free pipelines: gap filling and rescaling are learned inside each training fold [M1] | — | — |
+| E03 | Enhancement | Score every model on the same 50 cross-validation splits; report AUC, Brier score and sensitivity, not accuracy alone [M1] | — | — |
+| E04 | Enhancement | "Lucky split" demonstration: the original recipe on 200 random splits [M1] | — | — |
+| E05 | Enhancement | Screening cut-off, calibration check, glucose-rule benchmark, results by age band [M1] | — | — |
+| E06 | Enhancement | In-browser risk explorer (model runs in JavaScript, no server) [M1] | — | — |
+| E07 | Enhancement | Project page, lean notebook export, one-command build, parity tests [M1] | — | — |
+| E08 | Enhancement | Compare missing-data strategies: median, missing flags, nearest neighbours, iterative, native, drop columns; test whether hidden readings can be guessed back [M2] | — | — |
+| E09 | Enhancement | Multiple imputation: how much one person's risk moves because of guessed insulin (30 fills, 53 women change sides of the cut-off) [M2] | — | — |
+| E10 | Enhancement | Splines, interactions (age by glucose) and log transforms; curves for glucose, BMI and age won (AUC 0.853 vs 0.838) [M3] | — | — |
+| E11 | Enhancement | Explainable Boosting Machine (0.841) and monotonic-constraint boosting (0.832); neither beat the curves [M3] | — | — |
+| E12 | Enhancement | Tuned SVM, k-NN, XGBoost, random forest, gradient boosting, neural network and curves in nested cross-validation (Optuna); none beat the published model [M4] | — | — |
+| E13 | Enhancement | Formal model comparison (corrected resampled t-test); only k-NN clearly worse; curves vs straight lines downgraded to likely (p = 0.16) [M4] | — | — |
+| E14 | Enhancement | Stacked ensemble of four model types; 0.849, no better than the curves model alone [M4] | — | — |
+| E15 | Enhancement | Class weights vs SMOTE vs cut-off moving. Neither rebalancing trick beat moving the cut-off (same 152 to 154 false alarms to catch 85%), and both distort the risks [M5] | — | — |
+| E16 | Enhancement | Decision-curve analysis and a cost-based cut-off: cut-off = 1 / (1 + cost ratio); the page offers 2x, 5x (default) and 10x [M5] | — | — |
+| E17 | Enhancement | Permutation importance, partial-dependence and ICE curves, SHAP checked against the exact contributions, and a boosted-tree model ranked the same way; BMI plateau tested (shape real, benefit likely) [M6] | — | — |
+| E18 | Enhancement | Counterfactual explanations in the app: the "What would change this?" box (smallest glucose or BMI drop that clears a flagged woman) [M6] | — | — |
+| E19 | Enhancement | Bootstrap interval around each individual estimate, shown on the page, checked by a coverage simulation (covers 91% against the 95% label) [M7] | — | — |
+| E20 | Enhancement | Conformal prediction with a "too uncertain to call" outcome, shown on the page at the 90% and 80% levels, guarantee verified on 300 splits [M7] | — | — |
+| E21 | Enhancement | External validation on a different population: frozen model on 961 NHANES women (ranking holds, AUC 0.88; risks far too high) [M8] | — | — |
+| E22 | Enhancement | Population-shift measurement (domain AUC 0.92), recalibration by one shift, subgroup checks by age and ethnic group [M8] | — | — |
+| E23 | Enhancement | Clustering and low-dimensional maps (PCA, UMAP): one cloud, no stable groups; groups and distances do not improve AUC [M9] | — | — |
+| E24 | Enhancement | Anomaly detection as a data-quality check (three methods, known extremes found); removing odd records changes nothing; page notice for unusual inputs [M9] | — | — |
+| E25 | Enhancement | Model card (`docs/MODEL_CARD.md`), with a test that keeps its numbers in step with the metrics [M10] | — | — |
+| E26 | Enhancement | GitHub Actions: tests and a full page build on every push; notebooks re-run on demand [M10] | — | — |
+| E27 | Enhancement | Experiment tracking with MLflow: every evaluation run logged (settings, headline numbers, files, Git commit) [M10] | — | — |
+| E28 | Enhancement | Optional Streamlit or FastAPI version on the VPS (Dropped: the static page already runs the model in the browser with no server (D34); can be revived if a live API is wanted) [M10] | — | — |
+| E29 | Enhancement | Re-test insulin in a form that should matter: log scale and combined with glucose (insulin resistance), on women who have a reading; added nothing [M3] | — | — |
+| E30 | Enhancement | Published model reduced to six inputs (insulin and skinfold left out); app, page numbers and tests follow the current model [M2] | — | — |
+| E31 | Enhancement | Cut-offs set separately by age band (fix for B12). Tested; one shared cost-based cut-off does as well or better, so not adopted (not needed) [M5] | — | — |
+| E32 | Enhancement | Published model switched to curves for glucose, BMI and age, with extremes held at the 1st and 99th percentiles; the app runs it from lookup tables [M3] | — | — |
+| E33 | Enhancement | Documentation for non-analysts: a five-minute overview, a glossary, plain-language summaries on every finding and notebook, and a reworked project page (how it works, 100-women picture, findings told as a story with how to read each chart) [M3] | — | — |
+| E34 | Enhancement | Presentation: a plan (PRESENTATION_PLAN.md), then a 12-slide deck for non-analysts in HTML, PowerPoint and PNG (plus PDF), linked from the project page; modelled on the meat-prices deck [M11] | — | 2026-11-29 |
+| E35 | Enhancement | Disaster-recovery runbook (`DISASTER_RECOVERY.md`): what exists, where it is kept, how to rebuild the PC, the page and the VPS side from nothing; a test keeps it current; exact package versions saved in `requirements-lock.txt` [M11 (side task)] | — | — |
+| B01 | Bug | Zeros were filled using statistics from the whole table before the train/test split (a leak). The insulin fill value (30.5) was the median of a column that was half zeros. [found M1] Status: Fixed by E01, E02 | — | — |
+| B02 | Bug | "Training Score", "Mean Squared Error" and "R2" printed under every model were the logistic regression's numbers (`reg.score`, a stale `y_pred`), not that model's. [found M1] Status: Fixed: one scoring function for all models | — | — |
+| B03 | Bug | The SVM grid search was fitted on all rows, test rows included (`grid_search.fit(X, y)`), then scored on those test rows. [found M1] Status: Fixed by E02 | — | — |
+| B04 | Bug | Precision was described as "out of all the people in the dataset the model says 77% had diabetes". Precision is the share of flagged women who really have diabetes. [found M1] Status: Fixed in notebook text | — | — |
+| B05 | Bug | The "About this Project" text was carried over from the life-expectancy project ("predict various life expectancies by country"). [found M1] Status: Fixed | — | — |
+| B06 | Bug | DiabetesPedigreeFunction was described as a glucose test. It is a family-history score. [found M1] Status: Fixed | — | — |
+| B07 | Bug | Exploratory notes said glucose, insulin, family history and pregnancies were lower among women with diabetes. All four are higher. [found M1] Status: Fixed, see notebook 01 section 1.5 | — | — |
+| B08 | Bug | Text said 624 training rows. An 80/20 split of 768 gives 614 and 154. [found M1] Status: Fixed | — | — |
+| B09 | Bug | Headline accuracies (79% to 81%) came from one favourable split; R2 and mean squared error were used to judge a yes/no classifier. [found M1] Status: Fixed by E03, E04 | — | — |
+| B10 | Bug | One cut-off for everyone clears only 22% of healthy women aged 45 and over, so for that group the model flags nearly everyone. [found M1] Status: Fixed in part 2026-11-16 (E32): now 43%. The rest is the base rate (half of older women have diabetes) and weaker separation in that group | — | 2026-11-16 |
+| B11 | Bug | The Git repo tracks eight old notebook copies (about 50 MB) and an unrelated `yield_df.csv`. [found M1] Status: Fixed 2026-11-15: moved to a local archive/ folder that Git ignores | — | 2026-11-15 |
+| B12 | Bug | With one shared cut-off, the M3 curves model catches 60 of 84 cases under 30 (71%), against 67 (80%) for the M2 model. It gives young women lower, more accurate risks, so more fall under the cut-off. [found M3] Status: Fixed 2026-11-23 (M5): the cost-based cut-off of 0.17 catches 85% of cases under 30, with no age-specific rule | — | 2026-11-23 |
+| E55 | Enhancement | Security.md written, with the Security checklist (version 3) filled in: 53 rows, dated checks, history scan and dependency audit [docs adoption] | Medium | 2026-12-24 |
+| E56 | Enhancement | Site-Milestones.md created in the Desk's format, with Docs standard, Instructions and Security checklist lines [docs adoption] | Medium | 2026-12-24 |
+| E57 | Enhancement | This task list converted to the Open/Closed format; every earlier ID kept [docs adoption] | Medium | 2026-12-24 |
+| E58 | Enhancement | Beginning-End-Development-Guide.md written after the fact (overview, stack, decisions, steps, change log) [docs adoption] | Medium | 2026-12-24 |
+| E59 | Enhancement | DISASTER_RECOVERY.md updated for instructions version 15: link to the shared recovery document, an Emergency plan (section 12), a restore-test record (section 13) [docs adoption] | Medium | 2026-12-24 |
 
-| ID | Bug | Found | Status |
-|---|---|---|---|
-| B01 | Zeros were filled using statistics from the whole table before the train/test split (a leak). The insulin fill value (30.5) was the median of a column that was half zeros. | M1 | Fixed by E01, E02 |
-| B02 | "Training Score", "Mean Squared Error" and "R2" printed under every model were the logistic regression's numbers (`reg.score`, a stale `y_pred`), not that model's. | M1 | Fixed: one scoring function for all models |
-| B03 | The SVM grid search was fitted on all rows, test rows included (`grid_search.fit(X, y)`), then scored on those test rows. | M1 | Fixed by E02 |
-| B04 | Precision was described as "out of all the people in the dataset the model says 77% had diabetes". Precision is the share of flagged women who really have diabetes. | M1 | Fixed in notebook text |
-| B05 | The "About this Project" text was carried over from the life-expectancy project ("predict various life expectancies by country"). | M1 | Fixed |
-| B06 | DiabetesPedigreeFunction was described as a glucose test. It is a family-history score. | M1 | Fixed |
-| B07 | Exploratory notes said glucose, insulin, family history and pregnancies were lower among women with diabetes. All four are higher. | M1 | Fixed, see notebook 01 section 1.5 |
-| B08 | Text said 624 training rows. An 80/20 split of 768 gives 614 and 154. | M1 | Fixed |
-| B09 | Headline accuracies (79% to 81%) came from one favourable split; R2 and mean squared error were used to judge a yes/no classifier. | M1 | Fixed by E03, E04 |
-| B10 | One cut-off for everyone clears only 22% of healthy women aged 45 and over, so for that group the model flags nearly everyone. | M1 | Fixed in part 2026-11-16 (E32): now 43%. The rest is the base rate (half of older women have diabetes) and weaker separation in that group |
-| B11 | The Git repo tracks eight old notebook copies (about 50 MB) and an unrelated `yield_df.csv`. | M1 | Fixed 2026-11-15: moved to a local archive/ folder that Git ignores |
-| B12 | With one shared cut-off, the M3 curves model catches 60 of 84 cases under 30 (71%), against 67 (80%) for the M2 model. It gives young women lower, more accurate risks, so more fall under the cut-off. | M3 | Fixed 2026-11-23 (M5): the cost-based cut-off of 0.17 catches 85% of cases under 30, with no age-specific rule |
+B01 to B09 were found in the original college notebook (`Diabetes.ipynb`) and are fixed in the rebuild. The original file is kept unchanged as the "before".
 
 ## How to use this file
 
-- New idea: add the next E number with status "Planned" and a milestone (or "Unassigned").
-- New problem: add the next B number with where it was found.
-- Status values: Planned, In progress, Done, Dropped (with a reason), Open, Fixed.
+- New idea: add the next E number to **Open** with a Type, a Priority and, if useful, the milestone.
+- New problem: add the next B number to **Open** with where it was found.
+- When an item is finished, move its row to **Closed** and fill the Closed date.
+- Any TODO found in the code or the documents goes here, not only in the file where it was found.

@@ -7,14 +7,16 @@ project could follow it.
 - **Keep this current.** Any change that adds a command, a setting, a file kept outside Git, a package, a data source or a
   publishing step must update this file in the same commit (section 9). `tests/test_disaster_recovery_doc.py` fails if the
   README's commands, the ignored files, the environment settings or the outside-data files are missing from this file.
-- **Out of scope** (assumed to exist and be recoverable on their own): the OVHcloud VPS, the Coolify installation, the
-  GitHub account, and Neon (not used here).
+- **Out of scope here, recovered once for every project:** the OVHcloud VPS, the Coolify installation, the firewall, the server
+  backups and the GitHub account. They are covered in the shared document
+  `B:\Development\Python\IntelliDec-Desk\docs\Shared-Infrastructure-Recovery.md` (on the owner's PC). This file covers only this
+  project's own part.
 - **The Schirko site has its own runbook**, [`Disaster-Recovery.md`](https://github.com/schirko/Schirko/blob/master/docs/Disaster-Recovery.md)
-  in the Schirko repo (`B:\Development\Python\Schirko\docs\Disaster-Recovery.md`). It is the authority for Coolify, DNS, the
-  server's volume and backups. This file covers this project's own pieces and how its page reaches the VPS.
+  in the Schirko repo (`B:\Development\Python\Schirko\docs\Disaster-Recovery.md`). It is the authority for Coolify settings, DNS, the
+  site's volume and its backups. This file covers this project's own pieces and how its page reaches the VPS.
 - Related: [OVERVIEW.md](OVERVIEW.md) · [MILESTONES.md](MILESTONES.md) · [DECISIONS.md](DECISIONS.md) · [MODEL_CARD.md](MODEL_CARD.md)
 
-Last reviewed: 2026-11-29 (after Milestone 11)
+Last reviewed: 2026-12-24 (instructions version 15)
 
 ---
 
@@ -242,6 +244,24 @@ a very unusual set of numbers (for example blood pressure 30, BMI 55, age 67) sh
 
 | Date | Change |
 |---|---|
+| 2026-12-24 | Instructions version 15: out-of-scope items now link to the shared recovery document; added section 12 (Emergency plan) and section 13 (Restore tests). |
 | 2026-11-29 | Milestone 11: added the presentation (`deck/`, `deck/dist/`), its three packages (`python-pptx`, `img2pdf`, `playwright`) and the one-time `python -m playwright install chromium`. |
 | 2026-11-29 | Python 3.14.7 confirmed as the working version; lock file made (185 packages); full re-run reproduced the published results. |
 | 2026-11-29 | Created: inventory of every piece and where it is kept, the list of files that exist only on your PC, rebuild steps for a lost PC, a lost page, and a total loss, how to get the same numbers back, how the page reaches the VPS, upkeep rules and a test that keeps commands, ignored files, settings and outside data files listed. Added `tools/freeze_lock.py` and `requirements-lock.txt`. |
+
+## 12. Emergency plan
+
+For a leaked secret, a wrong or harmful page, or a compromised account. No users or personal data are held, so no one else needs to be told.
+
+1. **Take the page down.** In the Schirko repo, delete the folder `scott/diabetes-prediction/`, commit and push; Coolify redeploys and the address stops answering (section 5). Server-level steps (Coolify, the VPS) are in the shared document named at the top, which says where each runs.
+2. **If a secret was ever committed:** rotate it at the service that issued it first (deleting it from history is not enough). This project has no secrets today (Security.md, Secrets); the Schirko site's are in its own runbook.
+3. **If the GitHub account is at risk:** follow the shared document's GitHub section; the code can be rebuilt from the PC copy (section 4).
+4. **Rebuild and republish:** section 5, then the checks in section 10.
+5. **Contacts:** the host (OVHcloud), the domain registrar and GitHub are in the owner's password manager under the shared infrastructure entry; their details are not written here.
+
+## 13. Restore tests
+
+| Date | What was tested | Result |
+|---|---|---|
+| 2026-11-29 | Full re-run in a rebuilt environment (Python 3.14.7, lock file): tests and evaluation | The published numbers were reproduced |
+| (next) | Fresh clone of the repo, install, tests and page build | Not run yet (E48) |

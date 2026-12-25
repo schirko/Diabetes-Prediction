@@ -26,7 +26,7 @@ Last updated: 2026-12-24 (converted to this format; earlier history is in the Cl
 | E46 | Enhancement | Raise the image library to a fixed release when one is published, and re-run pip-audit on the lock file monthly (S21) | Low |
 | E47 | Enhancement | Dated update run: `pip list --outdated`, raise pins on purpose, run tests, refresh `requirements-lock.txt`, record the date. Also line up the CI Python version (3.12) with the PC (3.14.7) or record why they differ (S20) | Medium |
 | E48 | Enhancement | Fresh-clone restore test, dated: clone the repo, install, run the tests and the page build; record the date and result in DISASTER_RECOVERY.md section 13 (S34) | Medium |
-| E49 | Enhancement | Owner: on GitHub, check the repository is public or private as intended, turn on Dependabot alerts, check deploy keys and tokens; record the date (S46) | High |
+| E49 | Enhancement | Owner: on GitHub, turn on Dependabot alerts (Settings, Advanced Security), check deploy keys and tokens, and confirm secret scanning is on; record the date (S46). Repository confirmed public 2026-12-24 | High |
 | E50 | Enhancement | Owner: list the listening ports on the PC while `mlflow ui` and PyCharm's Jupyter are running, and record only the Python, MLflow and Jupyter lines (S53) | Medium |
 | E51 | Enhancement | After the host (Schirko) records its header and TLS checks, re-check this project's pages live and record the date; add a ZAP baseline scan if the host does one (S36) | Low |
 | E52 | Enhancement | Names sweep: change the owner's name to "the owner" in this project's documents and README, keeping paths, URLs and account IDs and keeping quoted history as the instructions say (see E41 for the published docs) | Low |

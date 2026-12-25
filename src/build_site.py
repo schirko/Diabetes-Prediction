@@ -28,7 +28,7 @@ from pygments.lexers import PythonLexer
 from . import figures
 from .data import LABELS, ROOT
 
-PROJECT_NAME = "Diabetes Risk Predictor"
+PROJECT_NAME = "Diabetes Risk Screening, Tested Honestly"
 SLUG = "diabetes-prediction"
 REPO_URL = "https://github.com/schirko/Diabetes-Prediction"
 REPORTS = ROOT / "reports"

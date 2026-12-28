@@ -1,5 +1,7 @@
 [tool.ruff]
 line-length = 120
+force-exclude = true               # honour the exclude below even when pre-commit passes the file by name
+extend-exclude = ["Diabetes.ipynb"]  # the original college notebook, kept unchanged as the "before"
 target-version = "py312"          # CI runs Python 3.12; the owner's PC runs 3.14.7
 
 [tool.ruff.lint]

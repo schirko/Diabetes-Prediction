@@ -6,6 +6,7 @@ Run it from the project's virtual environment after the tests pass (at the end o
 exactly, install from the lock; if that fails on a new machine, install from requirements.txt and compare the results
 (docs/DISASTER_RECOVERY.md, section 7).
 """
+
 import datetime
 import platform
 import subprocess
@@ -16,10 +17,14 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def main() -> None:
-    frozen = subprocess.run([sys.executable, "-m", "pip", "freeze", "--exclude-editable"], capture_output=True, text=True, check=True).stdout
-    header = (f"# Exact versions that passed the tests on {datetime.date.today().isoformat()}\n"
-              f"# Python {platform.python_version()} on {platform.system()} {platform.machine()}\n"
-              "# Refresh with: python tools/freeze_lock.py\n")
+    frozen = subprocess.run(
+        [sys.executable, "-m", "pip", "freeze", "--exclude-editable"], capture_output=True, text=True, check=True
+    ).stdout
+    header = (
+        f"# Exact versions that passed the tests on {datetime.date.today().isoformat()}\n"
+        f"# Python {platform.python_version()} on {platform.system()} {platform.machine()}\n"
+        "# Refresh with: python tools/freeze_lock.py\n"
+    )
     (ROOT / "requirements-lock.txt").write_text(header + frozen, encoding="utf-8")
     print(f"Wrote requirements-lock.txt ({len(frozen.splitlines())} packages, Python {platform.python_version()})")
 

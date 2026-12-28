@@ -7,6 +7,7 @@ Writes:
     reports/oof.csv        one out-of-fold probability per woman
     reports/model.json     the current model as lookup tables JavaScript can run
 """
+
 import json
 import warnings
 
@@ -93,7 +94,10 @@ def confusion_at(y, p, threshold: float) -> dict:
     tn = int((~flag & (y == 0)).sum())
     return {
         "threshold": float(threshold),
-        "tp": tp, "fp": fp, "fn": fn, "tn": tn,
+        "tp": tp,
+        "fp": fp,
+        "fn": fn,
+        "tn": tn,
         "sensitivity": tp / (tp + fn),
         "specificity": tn / (tn + fp),
         "ppv": tp / (tp + fp) if tp + fp else None,
@@ -141,11 +145,18 @@ def by_age(X, y, p, threshold: float) -> list:
     for label, lo, hi in [("21 to 29", 21, 29), ("30 to 44", 30, 44), ("45 and over", 45, 200)]:
         m = ((X["Age"] >= lo) & (X["Age"] <= hi)).to_numpy()
         c = confusion_at(y[m], p[m], threshold)
-        out.append({
-            "band": label, "n": int(m.sum()), "cases": int(y[m].sum()),
-            "prevalence": float(y[m].mean()), "auc": float(roc_auc_score(y[m], p[m])),
-            "sensitivity": c["sensitivity"], "specificity": c["specificity"], "missed": c["fn"],
-        })
+        out.append(
+            {
+                "band": label,
+                "n": int(m.sum()),
+                "cases": int(y[m].sum()),
+                "prevalence": float(y[m].mean()),
+                "auc": float(roc_auc_score(y[m], p[m])),
+                "sensitivity": c["sensitivity"],
+                "specificity": c["specificity"],
+                "missed": c["fn"],
+            }
+        )
     return out
 
 
@@ -193,21 +204,25 @@ def summarise(X, y, p, threshold=None) -> dict:
 
 def milestone2(X, y, threshold_m1: float) -> dict:
     """Everything notebook 04 and the page quote about missing data."""
-    from . import missing                      # imported here so Milestone 1 code has no dependency on it
+    from . import missing  # imported here so Milestone 1 code has no dependency on it
+
     table = missing.compare_strategies(X, y)
     draws = missing.multiple_imputation(X, y)
     return {
         "strategies": json.loads(table.to_json(orient="index")),
-        "recovery": {c: json.loads(missing.recovery_test(X, c).to_json(orient="index"))
-                     for c in ["Insulin", "SkinThickness"]},
+        "recovery": {
+            c: json.loads(missing.recovery_test(X, c).to_json(orient="index")) for c in ["Insulin", "SkinThickness"]
+        },
         "spread": missing.spread_summary(X, y, draws, threshold_m1),
     }
 
 
 def milestone3(X, y, Xc) -> dict:
     """Everything notebook 05 and the page quote about curved effects (E10, E11, E29, B10)."""
-    from . import nonlinear as nl              # imported here: nonlinear itself imports this module
     from sklearn.model_selection import RepeatedStratifiedKFold
+
+    from . import nonlinear as nl  # imported here: nonlinear itself imports this module
+
     table, probs = nl.compare(Xc, y)
     fresh = RepeatedStratifiedKFold(n_splits=5, n_repeats=10, random_state=2026)
     check, _ = nl.compare(Xc, y, names=[nl.BASELINE, "Curve for age only", nl.CURVES], cv=fresh)
@@ -216,20 +231,27 @@ def milestone3(X, y, Xc) -> dict:
     for key, name in [("straight", nl.BASELINE), ("curves", nl.CURVES)]:
         p = probs[name]
         cut = pick_threshold(y, p)
-        b10[key] = {"cut": cut, "all": confusion_at(y, p, cut),
-                    "age_45plus": confusion_at(y[older].to_numpy(), p[older], cut),
-                    "under_30": confusion_at(y[young].to_numpy(), p[young], cut)}   # B12
+        b10[key] = {
+            "cut": cut,
+            "all": confusion_at(y, p, cut),
+            "age_45plus": confusion_at(y[older].to_numpy(), p[older], cut),
+            "under_30": confusion_at(y[young].to_numpy(), p[young], cut),
+        }  # B12
     b10["band_gain_ci"] = nl.bootstrap_band_gain(y, probs[nl.CURVES], probs[nl.BASELINE], older)
-    age_fit = pd.DataFrame({
-        "women": nl.calibration_by_age(X, y, probs[nl.BASELINE])["women"],
-        "actual": nl.calibration_by_age(X, y, probs[nl.BASELINE])["actual"],
-        "straight": nl.calibration_by_age(X, y, probs[nl.BASELINE])["predicted"],
-        "curves": nl.calibration_by_age(X, y, probs[nl.CURVES])["predicted"],
-    })
+    age_fit = pd.DataFrame(
+        {
+            "women": nl.calibration_by_age(X, y, probs[nl.BASELINE])["women"],
+            "actual": nl.calibration_by_age(X, y, probs[nl.BASELINE])["actual"],
+            "straight": nl.calibration_by_age(X, y, probs[nl.BASELINE])["predicted"],
+            "curves": nl.calibration_by_age(X, y, probs[nl.CURVES])["predicted"],
+        }
+    )
     straight = nl.export_additive(nl.lr_pipeline(), Xc, y)
     curves = nl.export_curves_model(Xc, y)
-    shapes = {f: {"grid": curves["grid"][f], "curves": curves["contribution"][f],
-                  "straight": straight["contribution"][f]} for f in nl.CURVED_INPUTS}
+    shapes = {
+        f: {"grid": curves["grid"][f], "curves": curves["contribution"][f], "straight": straight["contribution"][f]}
+        for f in nl.CURVED_INPUTS
+    }
     return {
         "comparison": json.loads(table.to_json(orient="index")),
         "fresh_split_check": json.loads(check.to_json(orient="index")),
@@ -247,7 +269,9 @@ def milestone4(Xc, y) -> dict:
     takes several minutes. Delete that file (or call run_contest(rerun=True)) to re-run it.
     """
     from scipy import stats
+
     from . import contest
+
     results = contest.run_contest(Xc, y)
     table = contest.league_table(results, Xc, y)
     n_test = len(y) / contest.OUTER_FOLDS
@@ -258,26 +282,31 @@ def milestone4(Xc, y) -> dict:
         "config": contest._config(),
         "table": json.loads(table.to_json(orient="index")),
         "curves_vs_straight": contest.corrected_ttest(curves, straight, len(y) - n_test, n_test)
-                              | {"naive_p": float(stats.ttest_rel(curves, straight).pvalue)},
-        "tuned_curves": {"median_C": float(tuned["C"].median()),
-                         "knots": tuned["n_knots"].value_counts().to_dict()},
+        | {"naive_p": float(stats.ttest_rel(curves, straight).pvalue)},
+        "tuned_curves": {"median_C": float(tuned["C"].median()), "knots": tuned["n_knots"].value_counts().to_dict()},
     }
 
 
 def milestone5(Xc, y, p, rule, old_cutoff) -> dict:
     """Class imbalance, cost-based cut-offs and age bands (notebook 07)."""
     from . import decision
+
     res, _ = decision.run(Xc, y, np.asarray(p), rule, old_cutoff)
     pub_cut = decision.cutoff_for_ratio(decision.DEFAULT_RATIO)
     c = confusion_at(y, np.asarray(p), pub_cut)
-    res["published"] = {"ratio": decision.DEFAULT_RATIO, "cutoff": pub_cut, "counts": c,
-                        "per_100": decision.per_100_counts(c, len(y))}
+    res["published"] = {
+        "ratio": decision.DEFAULT_RATIO,
+        "cutoff": pub_cut,
+        "counts": c,
+        "per_100": decision.per_100_counts(c, len(y)),
+    }
     return res
 
 
 def milestone6(Xc, y) -> dict:
     """Explainability: importance, curve shapes, SHAP check, counterfactuals (notebook 08)."""
     from . import decision, explain
+
     cutoffs = {r: decision.cutoff_for_ratio(r) for r in decision.COST_RATIOS}
     return explain.run(Xc, y, cutoffs, decision.DEFAULT_RATIO)
 
@@ -285,6 +314,7 @@ def milestone6(Xc, y) -> dict:
 def milestone7(Xc, y, p, rerun=False) -> dict:
     """Uncertainty: bootstrap ranges and conformal calls (notebook 09). Also writes reports/bootstrap.json for the page."""
     from . import decision, uncertainty
+
     cutoffs = {r: decision.cutoff_for_ratio(r) for r in decision.COST_RATIOS}
     res, tables = uncertainty.run(Xc, y, np.asarray(p), cutoffs, rerun=rerun)
     (REPORTS / "bootstrap.json").write_text(json.dumps(uncertainty.export_for_page(tables), separators=(",", ":")))
@@ -294,14 +324,17 @@ def milestone7(Xc, y, p, rerun=False) -> dict:
 def milestone8() -> dict:
     """External validation on NHANES women (notebook 10)."""
     from . import decision, external
+
     return external.run({r: decision.cutoff_for_ratio(r) for r in decision.COST_RATIOS})
 
 
 def export_reach():
     """Write the reference the page uses for its 'unlike the women the model learned from' notice."""
     import json
+
     from . import structure
     from .data import load_data
+
     X, _ = load_data()
     ref = structure.export_reference(structure.reference(X))
     (REPORTS / "reach.json").write_text(json.dumps(ref, separators=(",", ":")))
@@ -310,6 +343,7 @@ def export_reach():
 def milestone9(p) -> dict:
     """Clusters, maps and unusual records (notebook 11)."""
     from . import structure
+
     export_reach()
     return structure.run(cv_splitter(), p)
 
@@ -329,8 +363,9 @@ def main():
     rule = confusion_at(y, X["Glucose"].fillna(0).to_numpy(), 140)
 
     from . import nonlinear as nl
-    Xc = X[current_features(FEATURES)]          # the current model's inputs (D09)
-    p_current = out_of_fold(nl.curves_model(), Xc, y)   # the current model: curves (D11)
+
+    Xc = X[current_features(FEATURES)]  # the current model's inputs (D09)
+    p_current = out_of_fold(nl.curves_model(), Xc, y)  # the current model: curves (D11)
     m3, p_straight6 = milestone3(X, y, Xc)
 
     # The model set to raise about as many false alarms as the glucose >= 140 rule: how many more cases does it find?
@@ -339,7 +374,9 @@ def main():
 
     current = summarise(Xc, y, p_current) | {"vs_glucose_rule": vs_rule}
     metrics = {
-        "n": int(len(y)), "cases": int(y.sum()), "prevalence": float(y.mean()),
+        "n": int(len(y)),
+        "cases": int(y.sum()),
+        "prevalence": float(y.mean()),
         "missing": {k: int(v) for k, v in X.isna().sum().items()},
         "cv": {"splits": N_SPLITS, "repeats": N_REPEATS},
         "comparison": json.loads(table.to_json(orient="index")),
@@ -372,31 +409,42 @@ def main():
         "current": current,
     }
     (REPORTS / "metrics.json").write_text(json.dumps(metrics, indent=1))
-    pd.DataFrame({"outcome": y, "p_model": p.round(6), "p_glucose_only": p_glucose.round(6),
-                  "p_straight6": p_straight6.round(6), "p_current": p_current.round(6)}).to_csv(
-        REPORTS / "oof.csv", index=False)
+    pd.DataFrame(
+        {
+            "outcome": y,
+            "p_model": p.round(6),
+            "p_glucose_only": p_glucose.round(6),
+            "p_straight6": p_straight6.round(6),
+            "p_current": p_current.round(6),
+        }
+    ).to_csv(REPORTS / "oof.csv", index=False)
     (REPORTS / "model.json").write_text(json.dumps(nl.export_curves_model(Xc, y), indent=1))
 
     from . import tracking
+
     try:
         run_id = tracking.log_run(metrics, [REPORTS / "metrics.json", REPORTS / "model.json"])
-    except Exception as e:          # tracking must never stop an evaluation
+    except Exception as e:  # tracking must never stop an evaluation
         run_id = ""
         print(f"MLflow logging failed ({type(e).__name__}); the evaluation itself is unaffected.")
     if run_id:
         print("Logged to MLflow run", run_id, "(view with: mlflow ui --backend-store-uri sqlite:///mlflow.db)")
 
     print(table[["auc", "auc_sd", "avg_precision", "brier", "accuracy", "sensitivity"]].round(3).to_string())
-    print(f"\nOut-of-fold AUC {metrics['oof_auc']:.3f}, 95% interval "
-          f"{metrics['oof_auc_ci'][0]:.3f} to {metrics['oof_auc_ci'][1]:.3f}")
+    print(
+        f"\nOut-of-fold AUC {metrics['oof_auc']:.3f}, 95% interval "
+        f"{metrics['oof_auc_ci'][0]:.3f} to {metrics['oof_auc_ci'][1]:.3f}"
+    )
     print(f"Screening threshold {threshold:.2f}: {json.dumps(metrics['threshold_screening'])}")
     print(f"Default 0.50:             {json.dumps(metrics['threshold_default'])}")
     print(f"Glucose >= 140 rule:      {json.dumps(rule)}")
     print("By age:", json.dumps(metrics["by_age"], indent=1))
     print("Calibration slope/intercept:", metrics["calibration"]["slope"], metrics["calibration"]["intercept"])
     cur = metrics["current"]
-    print(f"\nCurrent model ({len(cur['features'])} inputs): AUC {cur['oof_auc']:.3f}, "
-          f"screening cut-off {cur['threshold_screening']['threshold']:.2f}")
+    print(
+        f"\nCurrent model ({len(cur['features'])} inputs): AUC {cur['oof_auc']:.3f}, "
+        f"screening cut-off {cur['threshold_screening']['threshold']:.2f}"
+    )
     print(pd.DataFrame(metrics["m2"]["strategies"]).T.round(4).to_string())
     print(pd.DataFrame(m3["comparison"]).T.round(3).to_string())
     print(json.dumps(m3["b10"], indent=1))

@@ -5,17 +5,17 @@
 Needs (once): pip install -r requirements.txt  and  python -m playwright install chromium
 Writes deck/dist/. Commit that folder; `python -m src.build_site` copies it into the site.
 """
+
 import base64
 import html
-import io
 import shutil
 import zipfile
 from pathlib import Path
 
+from . import visuals
 from .checks import check
 from .numbers import ROOT
 from .slides import ALL, SLIDES
-from . import visuals
 
 DIST = ROOT / "deck" / "dist"
 BASE = "diabetes-prediction-deck"
@@ -63,19 +63,30 @@ def _label(i, total, slide):
 
 def slide_html(i, slide, imgs) -> str:
     e = html.escape
-    parts = [f'<section class="slide" id="{slide["id"]}">', f'<div class="kicker">{e(TITLE)}</div>', f"<h1>{e(slide['headline'])}</h1>"]
+    parts = [
+        f'<section class="slide" id="{slide["id"]}">',
+        f'<div class="kicker">{e(TITLE)}</div>',
+        f"<h1>{e(slide['headline'])}</h1>",
+    ]
     if slide.get("visual"):
         parts.append(f'<div class="vis"><img src="{_b64(imgs[slide["visual"]])}" alt=""></div>')
         chip = f'<div class="chip">How solid: <b>{e(slide["solid"])}</b></div>' if slide.get("solid") else ""
         parts.append(f'<div class="side"><p>{e(slide["body"])}</p>{chip}</div>')
     elif slide.get("columns"):
-        cols = "".join(f"<div class='col'><h2>{e(h)}</h2><ul>" + "".join(f"<li>{e(x)}</li>" for x in items) + "</ul></div>" for h, items in slide["columns"])
+        cols = "".join(
+            f"<div class='col'><h2>{e(h)}</h2><ul>" + "".join(f"<li>{e(x)}</li>" for x in items) + "</ul></div>"
+            for h, items in slide["columns"]
+        )
         parts.append(f'<div class="cols">{cols}</div>')
     elif slide.get("bullets"):
         parts.append('<ul class="bul">' + "".join(f"<li>{e(b)}</li>" for b in slide["bullets"]) + "</ul>")
     elif slide.get("glossary"):
-        parts.append('<div class="gloss">' + "".join(f"<div><b>{e(t)}</b>{e(d)}</div>" for t, d in slide["glossary"]) + "</div>")
-    parts.append(f'<div class="foot"><span>{e(AUTHOR)} · {e(TITLE)}</span><span>{e(_label(i, len(ALL), slide))}</span></div></section>')
+        parts.append(
+            '<div class="gloss">' + "".join(f"<div><b>{e(t)}</b>{e(d)}</div>" for t, d in slide["glossary"]) + "</div>"
+        )
+    parts.append(
+        f'<div class="foot"><span>{e(AUTHOR)} · {e(TITLE)}</span><span>{e(_label(i, len(ALL), slide))}</span></div></section>'
+    )
     return "".join(parts)
 
 
@@ -85,7 +96,10 @@ def single_page(i, slide, imgs) -> str:
 
 def deck_page(imgs) -> str:
     from src.build_site import backbar
-    slides = "".join(f'<div class="frame" data-n="{i}" hidden>{slide_html(i, s, imgs)}</div>' for i, s in enumerate(ALL))
+
+    slides = "".join(
+        f'<div class="frame" data-n="{i}" hidden>{slide_html(i, s, imgs)}</div>' for i, s in enumerate(ALL)
+    )
     notes = "".join(f'<div class="note" data-n="{i}" hidden>{html.escape(s["notes"])}</div>' for i, s in enumerate(ALL))
     return f"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
@@ -127,6 +141,7 @@ window.addEventListener('resize',fit);fit();show(parseInt((location.hash||'#1').
 
 def render_png(imgs, out: Path):
     from playwright.sync_api import sync_playwright
+
     out.mkdir(parents=True, exist_ok=True)
     names = []
     with sync_playwright() as p:
@@ -144,7 +159,13 @@ def render_png(imgs, out: Path):
 
 def make_pdf(png_dir: Path, names, path: Path):
     import img2pdf
-    path.write_bytes(img2pdf.convert([str(png_dir / n) for n in names], layout_fun=img2pdf.get_layout_fun((img2pdf.px_to_pt(WIDTH, 96), img2pdf.px_to_pt(HEIGHT, 96)))))
+
+    path.write_bytes(
+        img2pdf.convert(
+            [str(png_dir / n) for n in names],
+            layout_fun=img2pdf.get_layout_fun((img2pdf.px_to_pt(WIDTH, 96), img2pdf.px_to_pt(HEIGHT, 96))),
+        )
+    )
 
 
 def make_pptx(imgs, path: Path):
@@ -152,33 +173,52 @@ def make_pptx(imgs, path: Path):
     from pptx.dml.color import RGBColor
     from pptx.enum.text import PP_ALIGN
     from pptx.util import Emu, Pt
+
     prs = Presentation()
-    prs.slide_width, prs.slide_height = Emu(12192000), Emu(6858000)           # 13.333 x 7.5 in
-    k = 12192000 / WIDTH                                                     # EMU per slide pixel
+    prs.slide_width, prs.slide_height = Emu(12192000), Emu(6858000)  # 13.333 x 7.5 in
+    k = 12192000 / WIDTH  # EMU per slide pixel
     px = lambda v: Emu(int(v * k))
-    pt = lambda v: Pt(v * 0.5625 * 1.0)                                      # slide px -> points (1920 px = 960 pt wide)
-    INK, MUTED, GREEN, WARM = RGBColor(0x1C, 0x21, 0x1E), RGBColor(0x5F, 0x67, 0x62), RGBColor(0x23, 0x85, 0x5A), RGBColor(0xB2, 0x6B, 0x16)
+    pt = lambda v: Pt(v * 0.5625 * 1.0)  # slide px -> points (1920 px = 960 pt wide)
+    INK, MUTED, GREEN, WARM = (
+        RGBColor(0x1C, 0x21, 0x1E),
+        RGBColor(0x5F, 0x67, 0x62),
+        RGBColor(0x23, 0x85, 0x5A),
+        RGBColor(0xB2, 0x6B, 0x16),
+    )
     font = "Segoe UI"
 
     def text(sl, x, y, w, h, paragraphs, size, color=INK, bold=False, space=0):
-        tb = sl.shapes.add_textbox(px(x), px(y), px(w), px(h)); tf = tb.text_frame; tf.word_wrap = True
+        tb = sl.shapes.add_textbox(px(x), px(y), px(w), px(h))
+        tf = tb.text_frame
+        tf.word_wrap = True
         tf.margin_left = tf.margin_right = tf.margin_top = tf.margin_bottom = 0
         for j, para in enumerate(paragraphs):
             p = tf.paragraphs[0] if j == 0 else tf.add_paragraph()
-            r = p.add_run(); r.text = para; r.font.size = pt(size); r.font.bold = bold; r.font.color.rgb = color; r.font.name = font
-            if space: p.space_after = pt(space)
+            r = p.add_run()
+            r.text = para
+            r.font.size = pt(size)
+            r.font.bold = bold
+            r.font.color.rgb = color
+            r.font.name = font
+            if space:
+                p.space_after = pt(space)
         return tb
 
     for i, s in enumerate(ALL):
         sl = prs.slides.add_slide(prs.slide_layouts[6])
-        sl.background.fill.solid(); sl.background.fill.fore_color.rgb = RGBColor(0xFB, 0xFA, 0xF6)
+        sl.background.fill.solid()
+        sl.background.fill.fore_color.rgb = RGBColor(0xFB, 0xFA, 0xF6)
         text(sl, 110, 52, 900, 30, [TITLE.upper()], 22, GREEN, True)
         text(sl, 110, 96, 1700, 160, [s["headline"]], 62, INK, True)
         if s.get("visual"):
             from PIL import Image
+
             iw, ih = Image.open(imgs[s["visual"]]).size
-            h = min(640, 1100 * ih / iw); w = h * iw / ih
-            sl.shapes.add_picture(str(imgs[s["visual"]]), px(90 + (1100 - w) / 2), px(318 + (640 - h) / 2), px(w), px(h))
+            h = min(640, 1100 * ih / iw)
+            w = h * iw / ih
+            sl.shapes.add_picture(
+                str(imgs[s["visual"]]), px(90 + (1100 - w) / 2), px(318 + (640 - h) / 2), px(w), px(h)
+            )
             text(sl, 1260, 330, 550, 520, [s["body"]], 35, INK)
             if s.get("solid"):
                 text(sl, 1260, 790, 550, 50, [f"How solid: {s['solid']}"], 24, MUTED)
@@ -191,12 +231,14 @@ def make_pptx(imgs, path: Path):
             text(sl, 110, 330, 1650, 640, ["•  " + b for b in s["bullets"]], 38, INK, space=18)
         elif s.get("glossary"):
             for j, (term, d) in enumerate(s["glossary"]):
-                x = 110 + (j % 2) * 872; y = 320 + (j // 2) * 220
+                x = 110 + (j % 2) * 872
+                y = 320 + (j // 2) * 220
                 text(sl, x, y, 828, 40, [term], 31, GREEN, True)
                 text(sl, x, y + 46, 828, 160, [d], 27, MUTED)
         text(sl, 110, 1020, 1000, 30, [f"{AUTHOR} · {TITLE}"], 22, MUTED)
         lab = _label(i, len(ALL), s)
-        tb = text(sl, 1310, 1020, 500, 30, [lab], 22, MUTED); tb.text_frame.paragraphs[0].alignment = PP_ALIGN.RIGHT
+        tb = text(sl, 1310, 1020, 500, 30, [lab], 22, MUTED)
+        tb.text_frame.paragraphs[0].alignment = PP_ALIGN.RIGHT
         sl.notes_slide.notes_text_frame.text = s["notes"]
     prs.save(path)
 

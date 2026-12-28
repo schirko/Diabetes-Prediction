@@ -7,7 +7,7 @@ Milestones are described in [MILESTONES.md](MILESTONES.md); the Desk's format of
 Old items closed before 2026-12-24 show "—" for Priority and, where the date was not written down, for Closed.
 An item that needs the owner starts "Owner:". An item that is feedback for IntelliDec Desk starts "Desk:".
 
-Last updated: 2026-12-24 (converted to this format; earlier history is in the Closed table)
+Last updated: 2026-12-27
 
 ## Open
 
@@ -30,8 +30,13 @@ Last updated: 2026-12-24 (converted to this format; earlier history is in the Cl
 | E50 | Enhancement | Owner: list the listening ports on the PC while `mlflow ui` and PyCharm's Jupyter are running, and record only the Python, MLflow and Jupyter lines (S53) | Medium |
 | E51 | Enhancement | After the host (Schirko) records its header and TLS checks, re-check this project's pages live and record the date; add a ZAP baseline scan if the host does one (S36) | Low |
 | E52 | Enhancement | Names sweep: change the owner's name to "the owner" in this project's documents and README, keeping paths, URLs and account IDs and keeping quoted history as the instructions say (see E41 for the published docs) | Low |
-| E53 | Enhancement | Owner: the seven old copies of these documents in the Claude project's files (last updated 2026-11-29) are out of date; replace each with a one-line pointer to the local file, or delete them | Low |
+| E53 | Enhancement | Owner: the seven old copies of these documents were in the previous Claude project's files (last updated 2026-11-29) and are out of date; this Project's own files list is empty (checked 2026-12-27). In the old Project, replace each with a one-line pointer to the local file, or delete them | Low |
 | E54 | Enhancement | Add a test that keeps Site-Milestones.md in step with MILESTONES.md (same milestones, same status and dates) | Low |
+| E60 | Enhancement | Owner: finish adopting the coding baseline on the PC: install gitleaks once (`winget install Gitleaks.Gitleaks`, then check `gitleaks version` in a new terminal), `python -m pip install -r requirements-dev.txt`, `python -m pre_commit install`, then `python -m pre_commit run --all-files` once. Commit the formatting changes on their own, so the review of later changes stays readable | High |
+| E61 | Enhancement | Baseline: Ruff reports about 350 findings in old code (mostly style: `dict()` calls, unsorted imports, `zip` without `strict`, unused imports). One low-priority task: fix as files are touched, never in a big rewrite. Re-count after E60 | Low |
+| E62 | Enhancement | Run the first monthly routine (`python -m pip_audit -r requirements-lock.txt`, then `python baseline\rerun_notebooks.py`), log it in the Development Guide, and list any notebook that can't be re-run in `pyproject.toml` with its reason | Medium |
+| E63 | Enhancement | Desk: coding baseline item 4 says `requirements.txt` pins exact versions, but this project keeps loose requirements plus a full lock file (`requirements-lock.txt`, 185 packages, refreshed by `tools/freeze_lock.py`) and does not deploy anything. Suggest the baseline accept a lock file for a project that doesn't deploy, and say which file `pip-audit` reads | Medium |
+| E64 | Enhancement | Desk: baseline Ruff rule T20 forbids `print` in app code, but this project's pipeline steps (`src/evaluate.py`, `run_notebooks.py`, `build_site.py`, `deck/`) are command-line programs that report with print. Added per-file ignores in `pyproject.toml` with the reason; suggest the baseline's default ignores say command-line programs outside `scripts/` may print | Low |
 
 ## Closed
 
@@ -89,6 +94,9 @@ Last updated: 2026-12-24 (converted to this format; earlier history is in the Cl
 | E57 | Enhancement | This task list converted to the Open/Closed format; every earlier ID kept [docs adoption] | Medium | 2026-12-24 |
 | E58 | Enhancement | Beginning-End-Development-Guide.md written after the fact (overview, stack, decisions, steps, change log) [docs adoption] | Medium | 2026-12-24 |
 | E59 | Enhancement | DISASTER_RECOVERY.md updated for instructions version 15: link to the shared recovery document, an Emergency plan (section 12), a restore-test record (section 13) [docs adoption] | Medium | 2026-12-24 |
+| E65 | Enhancement | Technical-Design.md written from the template (version 4): architecture, data, interfaces, 14 business rules each with its test, quality, known gaps [docs adoption] | Medium | 2026-12-27 |
+| E66 | Enhancement | Coding baseline files added: `.pre-commit-config.yaml`, `baseline/` (three scripts), the Ruff section in `pyproject.toml`, `requirements-dev.txt`; checked in a fresh clone (scripts pass Ruff, notebook check passes all 11 notebooks, 37 tests pass) [docs adoption] | Medium | 2026-12-27 |
+| E67 | Enhancement | Letter "copy your Claude project's .md files": this Project's files list is empty, so nothing to copy; `docs/claude-project-files/_index.md` records that [docs adoption] | Low | 2026-12-27 |
 
 B01 to B09 were found in the original college notebook (`Diabetes.ipynb`) and are fixed in the rebuild. The original file is kept unchanged as the "before".
 

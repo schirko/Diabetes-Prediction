@@ -7,6 +7,7 @@
 All of it works on the current model's out-of-fold risks (reports/oof.csv) except E15, which
 refits the current model on the same 50 train/test splits used everywhere else.
 """
+
 import numpy as np
 import pandas as pd
 from imblearn.over_sampling import SMOTE
@@ -19,9 +20,9 @@ from .evaluate import calibration, confusion_at
 from .modeling import SEED
 
 N_SPLITS, N_REPEATS = 5, 10
-COST_RATIOS = (2, 5, 10)      # how many times worse a missed case is than a false alarm
+COST_RATIOS = (2, 5, 10)  # how many times worse a missed case is than a false alarm
 DEFAULT_RATIO = 5
-OLD_TARGET = 0.85             # the Milestone 1 rule: catch at least 85% of cases
+OLD_TARGET = 0.85  # the Milestone 1 rule: catch at least 85% of cases
 GRID = np.round(np.arange(0.02, 0.90, 0.01), 2)
 BANDS = [("21 to 29", 21, 29), ("30 to 44", 30, 44), ("45 and over", 45, 200)]
 METHODS = ["Published model", "Class weights", "SMOTE"]
@@ -33,7 +34,7 @@ def cutoff_for_ratio(ratio: float) -> float:
     Flagging her costs one false-alarm unit if she is healthy (chance 1 - p); not flagging her
     costs `ratio` units if she has diabetes (chance p). Flagging is cheaper once p >= 1 / (1 + ratio).
     """
-    return round(1.0 / (1.0 + ratio), 2)      # two decimals, like the page's slider
+    return round(1.0 / (1.0 + ratio), 2)  # two decimals, like the page's slider
 
 
 def implied_ratio(cutoff: float) -> float:
@@ -72,14 +73,16 @@ def compare_rebalancing(X, y) -> dict:
     for m in METHODS:
         p = oof[m] / N_REPEATS
         fpr, tpr, _ = roc_curve(y, p)
-        fa = int(round(fpr[np.searchsorted(tpr, OLD_TARGET)] * (y == 0).sum()))   # false alarms to catch 85%
+        fa = int(round(fpr[np.searchsorted(tpr, OLD_TARGET)] * (y == 0).sum()))  # false alarms to catch 85%
         at_half = confusion_at(y, p, 0.5)
         rows[m] = {
-            "auc": float(np.mean(per_split[m]["auc"])), "auc_sd": float(np.std(per_split[m]["auc"])),
+            "auc": float(np.mean(per_split[m]["auc"])),
+            "auc_sd": float(np.std(per_split[m]["auc"])),
             "brier": float(np.mean(per_split[m]["brier"])),
             "calibration_slope": calibration(y, np.clip(p, 1e-6, 1 - 1e-6))["slope"],
             "mean_risk": float(p.mean()),
-            "sensitivity_at_half": at_half["sensitivity"], "specificity_at_half": at_half["specificity"],
+            "sensitivity_at_half": at_half["sensitivity"],
+            "specificity_at_half": at_half["specificity"],
             "false_alarms_for_85": fa,
         }
     return {"table": rows, "oof": {m: (oof[m] / N_REPEATS).round(6).tolist() for m in METHODS}}
@@ -135,9 +138,12 @@ def cost_study(y, p, rule_counts: dict, old_cutoff: float) -> dict:
             "Cost-based cut-off": cost_per_100(c, r),
         }
         out["ratios"][str(r)] = {
-            "ratio": r, "cutoff": pt, "counts": c,
+            "ratio": r,
+            "cutoff": pt,
+            "counts": c,
             "per_100": per_100_counts(c, n),
-            "cost_per_100": policies, "empirical_best": best_cutoff_interval(y, p, r),
+            "cost_per_100": policies,
+            "empirical_best": best_cutoff_interval(y, p, r),
             "net_benefit": net_benefit(y, p, pt),
             "net_benefit_all": float((y == 1).mean() - (y == 0).mean() * pt / (1 - pt)),
         }
@@ -174,8 +180,15 @@ def calibration_by_band(X, y, p) -> list:
         m = band == k
         logit = np.log(p[m] / (1 - p[m])).reshape(-1, 1)
         slope = float(LogisticRegression(C=1e6, max_iter=1000).fit(logit, y[m]).coef_[0][0])
-        rows.append({"band": label, "n": int(m.sum()), "predicted": float(p[m].mean()),
-                     "observed": float(y[m].mean()), "slope": slope})
+        rows.append(
+            {
+                "band": label,
+                "n": int(m.sum()),
+                "predicted": float(p[m].mean()),
+                "observed": float(y[m].mean()),
+                "slope": slope,
+            }
+        )
     return rows
 
 
@@ -187,7 +200,7 @@ def _choose(policy, yb, pb, ratio):
     fp = (flag & (yb[:, None] == 0)).sum(0)
     if policy == "Cheapest per band":
         return GRID[int(np.argmin(ratio * fn + fp))]
-    sens = tp / max(tp[0] + fn[0], 1)                         # catch 85% inside this band
+    sens = tp / max(tp[0] + fn[0], 1)  # catch 85% inside this band
     ok = np.where(sens >= OLD_TARGET)[0]
     return GRID[ok.max()] if len(ok) else GRID[0]
 
@@ -201,7 +214,7 @@ def band_policies(X, y, p, ratio: float) -> dict:
     yv, band = np.asarray(y), _band_labels(X)
     cv = RepeatedStratifiedKFold(n_splits=N_SPLITS, n_repeats=N_REPEATS, random_state=SEED)
     policies = ["Single cost-based cut-off", "Cheapest per band", "Catch 85% in every band"]
-    tot = {pol: np.zeros((3, 4)) for pol in policies}          # band x (tp, fp, fn, tn)
+    tot = {pol: np.zeros((3, 4)) for pol in policies}  # band x (tp, fp, fn, tn)
     cuts = {pol: [[] for _ in range(3)] for pol in policies}
     for tr, te in cv.split(p, band * 2 + yv):
         for pol in policies:
@@ -213,18 +226,29 @@ def band_policies(X, y, p, ratio: float) -> dict:
                     t = _choose(pol, yv[trk], p[trk], ratio)
                 cuts[pol][k].append(float(t))
                 flag, yt = p[tek] >= t, yv[tek]
-                tot[pol][k] += [(flag & (yt == 1)).sum(), (flag & (yt == 0)).sum(),
-                                ((~flag) & (yt == 1)).sum(), ((~flag) & (yt == 0)).sum()]
+                tot[pol][k] += [
+                    (flag & (yt == 1)).sum(),
+                    (flag & (yt == 0)).sum(),
+                    ((~flag) & (yt == 1)).sum(),
+                    ((~flag) & (yt == 0)).sum(),
+                ]
     out = {}
     for pol in policies:
         arr = tot[pol] / N_REPEATS
         allc = arr.sum(0)
         out[pol] = {
             "cost_per_100": float((ratio * allc[2] + allc[1]) / allc.sum() * 100),
-            "bands": [{"band": BANDS[k][0], "cutoff": float(np.median(cuts[pol][k])),
-                       "sensitivity": float(arr[k][0] / (arr[k][0] + arr[k][2])),
-                       "specificity": float(arr[k][3] / (arr[k][3] + arr[k][1])),
-                       "missed": float(arr[k][2]), "false_alarms": float(arr[k][1])} for k in range(3)],
+            "bands": [
+                {
+                    "band": BANDS[k][0],
+                    "cutoff": float(np.median(cuts[pol][k])),
+                    "sensitivity": float(arr[k][0] / (arr[k][0] + arr[k][2])),
+                    "specificity": float(arr[k][3] / (arr[k][3] + arr[k][1])),
+                    "missed": float(arr[k][2]),
+                    "false_alarms": float(arr[k][1]),
+                }
+                for k in range(3)
+            ],
         }
     return out
 
@@ -235,8 +259,16 @@ def at_cutoff_by_band(X, y, p, cutoff: float) -> list:
     for k, (label, _, _) in enumerate(BANDS):
         m = band == k
         c = confusion_at(yv[m], p[m], cutoff)
-        rows.append({"band": label, "cases": int(yv[m].sum()), "sensitivity": c["sensitivity"],
-                     "specificity": c["specificity"], "missed": c["fn"], "false_alarms": c["fp"]})
+        rows.append(
+            {
+                "band": label,
+                "cases": int(yv[m].sum()),
+                "sensitivity": c["sensitivity"],
+                "specificity": c["specificity"],
+                "missed": c["fn"],
+                "false_alarms": c["fp"],
+            }
+        )
     return rows
 
 
@@ -245,11 +277,20 @@ def run(X, y, p, rule_counts: dict, old_cutoff: float) -> dict:
     p = np.asarray(p)
     reb = compare_rebalancing(X, y)
     costs = cost_study(y, p, rule_counts, old_cutoff)
-    bands = {"calibration": calibration_by_band(X, y, p),
-             "old_cutoff": at_cutoff_by_band(X, y, p, old_cutoff),
-             "by_ratio": {}}
+    bands = {
+        "calibration": calibration_by_band(X, y, p),
+        "old_cutoff": at_cutoff_by_band(X, y, p, old_cutoff),
+        "by_ratio": {},
+    }
     for r in COST_RATIOS:
-        bands["by_ratio"][str(r)] = {"at_cost_cutoff": at_cutoff_by_band(X, y, p, cutoff_for_ratio(r)),
-                                     "policies": band_policies(X, y, p, r)}
-    return {"cost_ratios": list(COST_RATIOS), "default_ratio": DEFAULT_RATIO,
-            "rebalancing": reb["table"], "costs": costs, "bands": bands}, reb["oof"]
+        bands["by_ratio"][str(r)] = {
+            "at_cost_cutoff": at_cutoff_by_band(X, y, p, cutoff_for_ratio(r)),
+            "policies": band_policies(X, y, p, r),
+        }
+    return {
+        "cost_ratios": list(COST_RATIOS),
+        "default_ratio": DEFAULT_RATIO,
+        "rebalancing": reb["table"],
+        "costs": costs,
+        "bands": bands,
+    }, reb["oof"]

@@ -12,6 +12,7 @@ Two different questions are answered here and they are easy to confuse.
     The conformal call is about HER OUTCOME: of the women the rule labels "no" (or "yes"), at least a stated share
     really are.
 """
+
 import warnings
 
 import numpy as np
@@ -23,13 +24,13 @@ from . import nonlinear as nl
 from .explain import fit_current
 from .modeling import SEED
 
-B = 200                       # bootstrap refits
-GRID_POINTS = 40              # points per input in the exported tables (Pregnancies, a count, keeps every integer)
-LEVEL = (2.5, 97.5)           # a 95% range
-COVER_RUNS = 60               # simulated studies for the bootstrap coverage check
-COVER_B = 100                 # refits per simulated study
-CONF_RUNS = 300               # random splits for the conformal check
-ALPHAS = (0.10, 0.20)         # conformal error levels: at least 90% / 80% of each class labelled correctly
+B = 200  # bootstrap refits
+GRID_POINTS = 40  # points per input in the exported tables (Pregnancies, a count, keeps every integer)
+LEVEL = (2.5, 97.5)  # a 95% range
+COVER_RUNS = 60  # simulated studies for the bootstrap coverage check
+COVER_B = 100  # refits per simulated study
+CONF_RUNS = 300  # random splits for the conformal check
+ALPHAS = (0.10, 0.20)  # conformal error levels: at least 90% / 80% of each class labelled correctly
 
 
 # ------------------------------------------------------------------ E19: bootstrap tables
@@ -72,9 +73,13 @@ def bootstrap_tables(X, y, n_boot: int = B, seed: int = SEED) -> dict:
         bases.append(base)
         for f in features:
             contribs[f].append(tabs[f])
-    return {"features": features, "median": [float(medians[f]) for f in features],
-            "grid": {f: [float(v) for v in grids[f]] for f in features},
-            "base": np.array(bases), "contribution": {f: np.array(contribs[f]) for f in features}}
+    return {
+        "features": features,
+        "median": [float(medians[f]) for f in features],
+        "grid": {f: [float(v) for v in grids[f]] for f in features},
+        "base": np.array(bases),
+        "contribution": {f: np.array(contribs[f]) for f in features},
+    }
 
 
 def risks_from_tables(t: dict, rows) -> np.ndarray:
@@ -83,11 +88,11 @@ def risks_from_tables(t: dict, rows) -> np.ndarray:
     z = np.tile(t["base"], (len(rows), 1))
     for j, f in enumerate(t["features"]):
         g = np.array(t["grid"][f])
-        c = t["contribution"][f]                       # (n_boot, n_grid)
+        c = t["contribution"][f]  # (n_boot, n_grid)
         x = np.clip(rows[:, j], g[0], g[-1])
         i = np.clip(np.searchsorted(g, x, side="right") - 1, 0, len(g) - 2)
         w = ((x - g[i]) / (g[i + 1] - g[i]))[:, None]
-        z += (c[:, i].T * (1 - w) + c[:, i + 1].T * w)
+        z += c[:, i].T * (1 - w) + c[:, i + 1].T * w
     return 1 / (1 + np.exp(-z))
 
 
@@ -98,27 +103,46 @@ def interval_summary(X, y, t: dict, point: np.ndarray, cutoffs: dict) -> dict:
     lo, hi = np.percentile(p, LEVEL[0], axis=1), np.percentile(p, LEVEL[1], axis=1)
     width = hi - lo
     centre = p.mean(axis=1)
-    out = {"median_width": float(np.median(width)), "mean_width": float(width.mean()),
-           "p10_width": float(np.percentile(width, 10)), "p90_width": float(np.percentile(width, 90)),
-           "max_width": float(width.max()), "point_inside": float(((point >= lo) & (point <= hi)).mean()),
-           "mean_gap_point_vs_boot_mean": float(np.abs(point - centre).mean())}
+    out = {
+        "median_width": float(np.median(width)),
+        "mean_width": float(width.mean()),
+        "p10_width": float(np.percentile(width, 10)),
+        "p90_width": float(np.percentile(width, 90)),
+        "max_width": float(width.max()),
+        "point_inside": float(((point >= lo) & (point <= hi)).mean()),
+        "mean_gap_point_vs_boot_mean": float(np.abs(point - centre).mean()),
+    }
     by_risk = {}
-    for name, a, b in [("under 10%", 0, 0.10), ("10% to 30%", 0.10, 0.30), ("30% to 60%", 0.30, 0.60), ("60% and over", 0.60, 1.01)]:
+    for name, a, b in [
+        ("under 10%", 0, 0.10),
+        ("10% to 30%", 0.10, 0.30),
+        ("30% to 60%", 0.30, 0.60),
+        ("60% and over", 0.60, 1.01),
+    ]:
         mask = (point >= a) & (point < b)
         by_risk[name] = {"n": int(mask.sum()), "median_width": float(np.median(width[mask])) if mask.any() else None}
     out["by_risk"] = by_risk
     out["cutoff_inside"] = {}
     for r, c in cutoffs.items():
         inside = (lo <= c) & (c <= hi)
-        out["cutoff_inside"][str(r)] = {"cutoff": c, "share": float(inside.mean()),
-                                        "flag_changes_in_share_of_refits": float(np.mean(np.minimum((p >= c).mean(axis=1), 1 - (p >= c).mean(axis=1))))}
+        out["cutoff_inside"][str(r)] = {
+            "cutoff": c,
+            "share": float(inside.mean()),
+            "flag_changes_in_share_of_refits": float(
+                np.mean(np.minimum((p >= c).mean(axis=1), 1 - (p >= c).mean(axis=1)))
+            ),
+        }
     # which women have the widest ranges?
     order = np.argsort(-width)[:20]
     ex = X.iloc[order]
-    out["widest_traits"] = {"median_glucose": float(ex["Glucose"].median()), "median_bmi": float(ex["BMI"].median()),
-                            "median_age": float(ex["Age"].median()),
-                            "all_glucose": float(X["Glucose"].median()), "all_bmi": float(X["BMI"].median()),
-                            "all_age": float(X["Age"].median())}
+    out["widest_traits"] = {
+        "median_glucose": float(ex["Glucose"].median()),
+        "median_bmi": float(ex["BMI"].median()),
+        "median_age": float(ex["Age"].median()),
+        "all_glucose": float(X["Glucose"].median()),
+        "all_bmi": float(X["BMI"].median()),
+        "all_age": float(X["Age"].median()),
+    }
     return out, lo, hi
 
 
@@ -131,6 +155,7 @@ def spread_check(X, y, t: dict) -> dict:
     of an estimate from a full-size sample, so the standard deviations should differ by about sqrt(0.8 / 0.2) = 2.
     """
     from .evaluate import cv_splitter
+
     n = len(X)
     store = [[] for _ in range(n)]
     filled = X.fillna(X.median())
@@ -143,9 +168,15 @@ def spread_check(X, y, t: dict) -> dict:
     boot_sd = p.std(axis=1, ddof=1)
     factor = np.sqrt(0.8 / 0.2)
     ratio = boot_sd / (cv_sd * factor)
-    return {"median_ratio": float(np.median(ratio)), "p10_ratio": float(np.percentile(ratio, 10)),
-            "p90_ratio": float(np.percentile(ratio, 90)), "corr_log_sd": float(np.corrcoef(np.log(boot_sd), np.log(cv_sd))[0, 1]),
-            "expected_factor": float(factor), "median_cv_sd": float(np.median(cv_sd)), "median_boot_sd": float(np.median(boot_sd))}
+    return {
+        "median_ratio": float(np.median(ratio)),
+        "p10_ratio": float(np.percentile(ratio, 10)),
+        "p90_ratio": float(np.percentile(ratio, 90)),
+        "corr_log_sd": float(np.corrcoef(np.log(boot_sd), np.log(cv_sd))[0, 1]),
+        "expected_factor": float(factor),
+        "median_cv_sd": float(np.median(cv_sd)),
+        "median_boot_sd": float(np.median(boot_sd)),
+    }
 
 
 def coverage_check(X, y, n_runs: int = COVER_RUNS, n_boot: int = COVER_B, seed: int = SEED) -> dict:
@@ -175,16 +206,26 @@ def coverage_check(X, y, n_runs: int = COVER_RUNS, n_boot: int = COVER_B, seed: 
             bases.append(base)
             for f in features:
                 contribs[f].append(tabs[f])
-        t = {"features": features, "grid": {f: list(grids[f]) for f in features}, "base": np.array(bases),
-             "contribution": {f: np.array(contribs[f]) for f in features}}
+        t = {
+            "features": features,
+            "grid": {f: list(grids[f]) for f in features},
+            "base": np.array(bases),
+            "contribution": {f: np.array(contribs[f]) for f in features},
+        }
         p = risks_from_tables(t, filled)
         lo, hi = np.percentile(p, LEVEL[0], axis=1), np.percentile(p, LEVEL[1], axis=1)
         shares.append(float(((true_p >= lo) & (true_p <= hi)).mean()))
         widths.append(float(np.median(hi - lo)))
         bias.append(float(np.mean(p.mean(axis=1) - true_p)))
-    return {"runs": n_runs, "boot_per_run": n_boot, "coverage_mean": float(np.mean(shares)),
-            "coverage_low": float(np.percentile(shares, 2.5)), "coverage_high": float(np.percentile(shares, 97.5)),
-            "median_width": float(np.mean(widths)), "mean_bias": float(np.mean(bias))}
+    return {
+        "runs": n_runs,
+        "boot_per_run": n_boot,
+        "coverage_mean": float(np.mean(shares)),
+        "coverage_low": float(np.percentile(shares, 2.5)),
+        "coverage_high": float(np.percentile(shares, 97.5)),
+        "median_width": float(np.mean(widths)),
+        "mean_bias": float(np.mean(bias)),
+    }
 
 
 # ------------------------------------------------------------------ E20: conformal prediction
@@ -227,8 +268,22 @@ def conformal_check(X, y, alphas=ALPHAS, n_runs: int = CONF_RUNS, seed: int = SE
     the training women, the two risk cut-offs are set on the calibration women, and the rule is scored on the test women.
     Over many runs, the share of test women whose true class is in their set should be at least 1 - alpha for each class.
     """
-    res = {a: {"cov0": [], "cov1": [], "cov": [], "no": [], "yes": [], "uncertain": [], "empty": [], "acc_confident": [],
-               "uncertain_cases": [], "no_wrong": [], "yes_wrong": []} for a in alphas}
+    res = {
+        a: {
+            "cov0": [],
+            "cov1": [],
+            "cov": [],
+            "no": [],
+            "yes": [],
+            "uncertain": [],
+            "empty": [],
+            "acc_confident": [],
+            "uncertain_cases": [],
+            "no_wrong": [],
+            "yes_wrong": [],
+        }
+        for a in alphas
+    }
     yv = y.to_numpy()
     for r in range(n_runs):
         outer = StratifiedShuffleSplit(n_splits=1, test_size=0.2, random_state=seed + r)
@@ -256,8 +311,12 @@ def conformal_check(X, y, alphas=ALPHAS, n_runs: int = CONF_RUNS, seed: int = SE
             R["empty"].append(float((call == 3).mean()))
             conf = (call == 0) | (call == 1)
             R["acc_confident"].append(float((call[conf] == yt[conf]).mean()) if conf.any() else np.nan)
-            R["no_wrong"].append(float(yt[call == 0].mean()) if (call == 0).any() else np.nan)         # confident "no" but has diabetes
-            R["yes_wrong"].append(float(1 - yt[call == 1].mean()) if (call == 1).any() else np.nan)    # confident "yes" but healthy
+            R["no_wrong"].append(
+                float(yt[call == 0].mean()) if (call == 0).any() else np.nan
+            )  # confident "no" but has diabetes
+            R["yes_wrong"].append(
+                float(1 - yt[call == 1].mean()) if (call == 1).any() else np.nan
+            )  # confident "yes" but healthy
             u = call == 2
             R["uncertain_cases"].append(float(yt[u].mean()) if u.any() else np.nan)
     out = {}
@@ -282,7 +341,9 @@ def run(X, y, p_oof, cutoffs: dict, rerun: bool = False) -> tuple:
     reports/m7_coverage.json and reused; run(..., rerun=True) repeats it.
     """
     import json
+
     from .data import ROOT
+
     cache = ROOT / "reports" / "m7_coverage.json"
     t = bootstrap_tables(X, y)
     point = fit_current(X, y).predict_proba(X)[:, 1]
@@ -292,19 +353,33 @@ def run(X, y, p_oof, cutoffs: dict, rerun: bool = False) -> tuple:
     else:
         coverage = coverage_check(X, y)
         cache.write_text(json.dumps(coverage, indent=1))
-    res = {"n_boot": B, "level": [LEVEL[0], LEVEL[1]], "intervals": summ, "spread_check": spread_check(X, y, t),
-           "coverage": coverage, "conformal": conformal_check(X, y),
-           "page_thresholds": page_thresholds(np.asarray(p_oof), np.asarray(y))}
+    res = {
+        "n_boot": B,
+        "level": [LEVEL[0], LEVEL[1]],
+        "intervals": summ,
+        "spread_check": spread_check(X, y, t),
+        "coverage": coverage,
+        "conformal": conformal_check(X, y),
+        "page_thresholds": page_thresholds(np.asarray(p_oof), np.asarray(y)),
+    }
     return res, t
 
 
 def export_for_page(t: dict) -> dict:
     """The bootstrap tables as plain lists for the web page (three decimals is far finer than the page shows)."""
-    return {"features": t["features"], "grid": t["grid"], "base": [round(float(v), 4) for v in t["base"]],
-            "contribution": {f: [[round(float(v), 3) for v in row] for row in t["contribution"][f]] for f in t["features"]}}
+    return {
+        "features": t["features"],
+        "grid": t["grid"],
+        "base": [round(float(v), 4) for v in t["base"]],
+        "contribution": {f: [[round(float(v), 3) for v in row] for row in t["contribution"][f]] for f in t["features"]},
+    }
 
 
 def tables_from_json(d: dict) -> dict:
     """The page's bootstrap tables (reports/bootstrap.json) back into arrays, for charts and tests."""
-    return {"features": d["features"], "grid": d["grid"], "base": np.array(d["base"]),
-            "contribution": {f: np.array(d["contribution"][f]) for f in d["features"]}}
+    return {
+        "features": d["features"],
+        "grid": d["grid"],
+        "base": np.array(d["base"]),
+        "contribution": {f: np.array(d["contribution"][f]) for f in d["features"]},
+    }

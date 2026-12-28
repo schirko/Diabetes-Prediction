@@ -1,6 +1,5 @@
 """The presentation: its numbers match FINDINGS.md, and the finished files in deck/dist/ are complete and up to date."""
-import io
-import re
+
 import zipfile
 
 from PIL import Image
@@ -19,7 +18,19 @@ def test_every_number_on_a_slide_matches_findings():
 
 def test_findings_quotes_the_figures_the_slides_show():
     text = (ROOT / "docs" / "FINDINGS.md").read_text(encoding="utf-8")
-    for needle in ["×25.6", "×6.2", "×5.5", "0.33", "0.17", "0.09", "19 points", "3.9%", "961", "21 more", "33.3% too uncertain"]:
+    for needle in [
+        "×25.6",
+        "×6.2",
+        "×5.5",
+        "0.33",
+        "0.17",
+        "0.09",
+        "19 points",
+        "3.9%",
+        "961",
+        "21 more",
+        "33.3% too uncertain",
+    ]:
         assert needle in text, needle
 
 
@@ -28,7 +39,7 @@ def test_slides_follow_the_plans_rules():
     for s in slides.ALL:
         assert s["headline"].strip() and s["notes"].strip()
         assert len(s["headline"]) <= 90, s["id"]
-        assert len(s.get("body", "").split()) <= 30, s["id"]                      # about 25 words, the notes carry the rest
+        assert len(s.get("body", "").split()) <= 30, s["id"]  # about 25 words, the notes carry the rest
         assert "{" not in s["headline"] + s.get("body", "") + s["notes"], s["id"]  # no unfilled placeholder
     assert slides.SLIDES[10]["headline"].startswith("On women outside the data")  # the outside-data result is slide 11
 
@@ -38,8 +49,10 @@ def test_all_four_formats_exist_and_are_up_to_date():
         assert (DIST / name).stat().st_size > 10_000, name
     page = (DIST / f"{BASE}.html").read_text(encoding="utf-8")
     assert 'name="robots" content="noindex' in page and "/scott/backbar.css" in page
-    for s in slides.ALL:                                                           # a stale deck would miss a changed headline
-        assert s["headline"].replace("&", "&amp;").replace("<", "&lt;").replace('"', "&quot;") in page.replace("&#x27;", "'"), s["id"]
+    for s in slides.ALL:  # a stale deck would miss a changed headline
+        assert s["headline"].replace("&", "&amp;").replace("<", "&lt;").replace('"', "&quot;") in page.replace(
+            "&#x27;", "'"
+        ), s["id"]
     pngs = sorted((DIST / "png").glob("*.png"))
     assert len(pngs) == 17
     assert Image.open(pngs[0]).size == (1920, 1080)
@@ -50,6 +63,7 @@ def test_all_four_formats_exist_and_are_up_to_date():
 def test_pdf_and_powerpoint_have_every_slide_with_notes():
     from pptx import Presentation
     from pypdf import PdfReader
+
     assert len(PdfReader(str(DIST / f"{BASE}.pdf")).pages) == 17
     prs = Presentation(str(DIST / f"{BASE}.pptx"))
     assert len(prs.slides) == 17

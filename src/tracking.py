@@ -3,7 +3,7 @@
 MLflow writes to a small local database (`mlflow.db`) and a `mlartifacts/` folder, both ignored by Git. Nothing here
 changes any result; if MLflow is not installed, or logging fails, the evaluation still finishes and says so.
 """
-import json
+
 import subprocess
 
 from .data import ROOT
@@ -14,8 +14,12 @@ DB = "mlflow.db"
 
 def _git_commit() -> str:
     try:
-        return subprocess.run(["git", "rev-parse", "--short", "HEAD"], cwd=ROOT, capture_output=True, text=True,
-                              timeout=10).stdout.strip() or "unknown"
+        return (
+            subprocess.run(
+                ["git", "rev-parse", "--short", "HEAD"], cwd=ROOT, capture_output=True, text=True, timeout=10
+            ).stdout.strip()
+            or "unknown"
+        )
     except Exception:
         return "unknown"
 
@@ -24,7 +28,9 @@ def headline(metrics: dict) -> dict:
     """The few numbers worth comparing from run to run."""
     cur = metrics["current"]
     return {
-        "auc": cur["oof_auc"], "auc_low": cur["oof_auc_ci"][0], "auc_high": cur["oof_auc_ci"][1],
+        "auc": cur["oof_auc"],
+        "auc_low": cur["oof_auc_ci"][0],
+        "auc_high": cur["oof_auc_ci"][1],
         "calibration_slope": cur["calibration"]["slope"],
         "sensitivity_at_cutoff": metrics["m5"]["published"]["counts"]["sensitivity"],
         "flagged_share_at_cutoff": metrics["m5"]["published"]["counts"]["flagged_share"],
@@ -46,9 +52,17 @@ def log_run(metrics: dict, files: list) -> str:
         mlflow.create_experiment(EXPERIMENT, artifact_location=(ROOT / "mlartifacts").as_uri())
     mlflow.set_experiment(EXPERIMENT)
     with mlflow.start_run(run_name="evaluate") as run:
-        mlflow.log_params({"features": ",".join(metrics["current"]["features"]), "cv_splits": metrics["cv"]["splits"],
-                           "cv_repeats": metrics["cv"]["repeats"], "n_women": metrics["n"], "cutoff": metrics["m5"]["published"]["cutoff"],
-                           "cost_ratio": metrics["m5"]["published"]["ratio"], "git_commit": _git_commit()})
+        mlflow.log_params(
+            {
+                "features": ",".join(metrics["current"]["features"]),
+                "cv_splits": metrics["cv"]["splits"],
+                "cv_repeats": metrics["cv"]["repeats"],
+                "n_women": metrics["n"],
+                "cutoff": metrics["m5"]["published"]["cutoff"],
+                "cost_ratio": metrics["m5"]["published"]["ratio"],
+                "git_commit": _git_commit(),
+            }
+        )
         mlflow.log_metrics(headline(metrics))
         for f in files:
             if f.exists():

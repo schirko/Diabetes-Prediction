@@ -4,6 +4,7 @@ Every strategy is a pipeline, so whatever it learns about filling gaps is
 learned from the training fold only. All of them are scored on the same
 50 cross-validation splits used everywhere else in the project.
 """
+
 import numpy as np
 import pandas as pd
 from sklearn.ensemble import HistGradientBoostingClassifier
@@ -19,7 +20,7 @@ from .data import FEATURES
 from .evaluate import confusion_at, cv_splitter
 from .modeling import SEED
 
-WORST_TWO = ["Insulin", "SkinThickness"]      # 49% and 30% missing
+WORST_TWO = ["Insulin", "SkinThickness"]  # 49% and 30% missing
 BASELINE = "Median fill (Milestone 1)"
 
 
@@ -36,17 +37,23 @@ def strategies() -> dict:
     return {
         BASELINE: make_pipeline(SimpleImputer(strategy="median"), StandardScaler(), _lr()),
         "Median fill + 'was missing' flags": make_pipeline(
-            SimpleImputer(strategy="median", add_indicator=True), StandardScaler(), _lr()),
+            SimpleImputer(strategy="median", add_indicator=True), StandardScaler(), _lr()
+        ),
         "Nearest neighbours (10 most similar women)": make_pipeline(
-            StandardScaler(), KNNImputer(n_neighbors=10), _lr()),
+            StandardScaler(), KNNImputer(n_neighbors=10), _lr()
+        ),
         "Iterative (predict each gap from the other columns)": make_pipeline(
-            StandardScaler(), IterativeImputer(max_iter=15, random_state=SEED), _lr()),
+            StandardScaler(), IterativeImputer(max_iter=15, random_state=SEED), _lr()
+        ),
         "Iterative + 'was missing' flags": make_pipeline(
-            StandardScaler(), IterativeImputer(max_iter=15, random_state=SEED, add_indicator=True), _lr()),
+            StandardScaler(), IterativeImputer(max_iter=15, random_state=SEED, add_indicator=True), _lr()
+        ),
         "Drop insulin and skinfold": make_pipeline(
-            FunctionTransformer(_drop_worst), SimpleImputer(strategy="median"), StandardScaler(), _lr()),
+            FunctionTransformer(_drop_worst), SimpleImputer(strategy="median"), StandardScaler(), _lr()
+        ),
         "Gradient boosting (uses gaps directly)": HistGradientBoostingClassifier(
-            max_depth=3, learning_rate=0.05, max_iter=200, random_state=SEED),
+            max_depth=3, learning_rate=0.05, max_iter=200, random_state=SEED
+        ),
     }
 
 
@@ -54,19 +61,24 @@ def compare_strategies(X, y) -> pd.DataFrame:
     """Score each strategy on the 50 splits and compare it, split by split, with the baseline."""
     scores = {}
     for name, model in strategies().items():
-        res = cross_validate(model, X, y, cv=cv_splitter(), scoring={"auc": "roc_auc", "brier": "neg_brier_score"},
-                             n_jobs=-1)
+        res = cross_validate(
+            model, X, y, cv=cv_splitter(), scoring={"auc": "roc_auc", "brier": "neg_brier_score"}, n_jobs=-1
+        )
         scores[name] = {"auc": res["test_auc"], "brier": -res["test_brier"]}
     base = scores[BASELINE]["auc"]
     rows = []
     for name, s in scores.items():
         diff = s["auc"] - base
-        rows.append({
-            "strategy": name,
-            "auc": s["auc"].mean(), "auc_sd": s["auc"].std(), "brier": s["brier"].mean(),
-            "auc_vs_baseline": diff.mean(),
-            "splits_better_than_baseline": float((diff > 0).mean()),
-        })
+        rows.append(
+            {
+                "strategy": name,
+                "auc": s["auc"].mean(),
+                "auc_sd": s["auc"].std(),
+                "brier": s["brier"].mean(),
+                "auc_vs_baseline": diff.mean(),
+                "splits_better_than_baseline": float((diff > 0).mean()),
+            }
+        )
     return pd.DataFrame(rows).set_index("strategy")
 
 
@@ -124,24 +136,30 @@ def spread_summary(X, y, draws_df: pd.DataFrame, threshold: float) -> dict:
     """How far each woman's estimate moves across the draws, and who crosses the cut-off."""
     p = draws_df.to_numpy()
     lo, hi = np.percentile(p, 5, axis=1), np.percentile(p, 95, axis=1)
-    width = (hi - lo) * 100                                   # in percentage points
+    width = (hi - lo) * 100  # in percentage points
     flagged_share = (p >= threshold).mean(axis=1)
-    flips = (flagged_share > 0.1) & (flagged_share < 0.9)     # flagged in some draws, cleared in others
+    flips = (flagged_share > 0.1) & (flagged_share < 0.9)  # flagged in some draws, cleared in others
     groups = {
         "all readings present": X.notna().all(axis=1).to_numpy(),
         "insulin missing": X["Insulin"].isna().to_numpy(),
         "insulin and skinfold missing": (X["Insulin"].isna() & X["SkinThickness"].isna()).to_numpy(),
     }
     by_group = {
-        g: {"women": int(m.sum()), "median_width": float(np.median(width[m])),
-            "p90_width": float(np.percentile(width[m], 90)), "flip_share": float(flips[m].mean()),
-            "flips": int(flips[m].sum())}
+        g: {
+            "women": int(m.sum()),
+            "median_width": float(np.median(width[m])),
+            "p90_width": float(np.percentile(width[m], 90)),
+            "flip_share": float(flips[m].mean()),
+            "flips": int(flips[m].sum()),
+        }
         for g, m in groups.items()
     }
     pooled = p.mean(axis=1)
     return {
-        "draws": int(p.shape[1]), "threshold": float(threshold),
-        "by_group": by_group, "flips_total": int(flips.sum()),
+        "draws": int(p.shape[1]),
+        "threshold": float(threshold),
+        "by_group": by_group,
+        "flips_total": int(flips.sum()),
         "width": [round(float(w), 2) for w in width],
         "insulin_missing": [bool(v) for v in X["Insulin"].isna()],
         "pooled": confusion_at(y, pooled, threshold),

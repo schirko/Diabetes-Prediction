@@ -1,0 +1,23 @@
+[tool.ruff]
+line-length = 120
+target-version = "py312"          # CI runs Python 3.12; the owner's PC runs 3.14.7
+
+[tool.ruff.lint]
+select = ["F", "E722", "B", "BLE", "S", "PERF", "SIM", "C4", "UP", "RET", "PIE", "I", "T20", "ERA", "NPY"]
+ignore = ["S101"]                 # assert in tests is how pytest works
+unfixable = ["ERA001"]            # never delete a comment automatically
+
+[tool.ruff.lint.per-file-ignores]
+"notebooks/**" = ["S", "T20", "ERA"]   # exploratory work: print and scratch code are normal
+"scripts/**" = ["T20"]                 # command-line scripts report with print
+"analysis/**" = ["T20"]
+"tests/**" = ["T20"]
+"baseline/**" = ["T20", "S603"]        # the baseline's own scripts report with print and run pytest
+# This project's own additions, with the reason:
+"src/**" = ["T20"]                     # the pipeline's command-line steps (evaluate, run_notebooks, build_site) report with print
+"tools/**" = ["T20", "S603"]           # make_notebooks and freeze_lock are command-line tools; freeze_lock runs pip freeze
+"deck/**" = ["T20"]                    # the deck build reports its checks with print
+
+[tool.intellidec.baseline]
+no_rerun = [                           # notebooks the monthly re-run skips, each with its reason
+]

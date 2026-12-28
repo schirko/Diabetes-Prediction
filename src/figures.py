@@ -4,6 +4,7 @@ Each function returns a matplotlib Figure. build_site saves them as PNGs;
 the notebooks just display them. All of them read reports/metrics.json,
 reports/oof.csv and reports/model.json, so run `python -m src.evaluate` first.
 """
+
 import json
 
 import matplotlib.pyplot as plt
@@ -16,13 +17,30 @@ from .evaluate import confusion_at
 REPORTS = ROOT / "reports"
 GREEN, WARM, INK, MUTED, GRID = "#23855A", "#B26B16", "#1C211E", "#5F6762", "#E6E4DC"
 
-plt.rcParams.update({
-    "font.family": "DejaVu Sans", "font.size": 11, "axes.edgecolor": GRID, "axes.labelcolor": MUTED,
-    "xtick.color": MUTED, "ytick.color": MUTED, "axes.spines.top": False, "axes.spines.right": False,
-    "axes.grid": True, "grid.color": GRID, "grid.linewidth": 0.8, "axes.axisbelow": True,
-    "axes.titlesize": 13, "axes.titleweight": "bold", "axes.titlecolor": INK, "axes.titlelocation": "left",
-    "figure.dpi": 110, "savefig.dpi": 150, "savefig.bbox": "tight", "figure.facecolor": "white",
-})
+plt.rcParams.update(
+    {
+        "font.family": "DejaVu Sans",
+        "font.size": 11,
+        "axes.edgecolor": GRID,
+        "axes.labelcolor": MUTED,
+        "xtick.color": MUTED,
+        "ytick.color": MUTED,
+        "axes.spines.top": False,
+        "axes.spines.right": False,
+        "axes.grid": True,
+        "grid.color": GRID,
+        "grid.linewidth": 0.8,
+        "axes.axisbelow": True,
+        "axes.titlesize": 13,
+        "axes.titleweight": "bold",
+        "axes.titlecolor": INK,
+        "axes.titlelocation": "left",
+        "figure.dpi": 110,
+        "savefig.dpi": 150,
+        "savefig.bbox": "tight",
+        "figure.facecolor": "white",
+    }
+)
 
 
 def _metrics():
@@ -51,14 +69,27 @@ def lucky_split():
     accs = np.array(ls["all"]) * 100
     fig, ax = plt.subplots(figsize=(7, 3.4))
     ax.hist(accs, bins=np.arange(67.5, 85.5, 1.3), color=GREEN, alpha=0.85, edgecolor="white", linewidth=2)
-    top = ax.get_ylim()[1] * 1.35          # headroom so the two labels sit above the bars
+    top = ax.get_ylim()[1] * 1.35  # headroom so the two labels sit above the bars
     ax.set_ylim(0, top)
     ax.axvline(ls["original_seed_accuracy"] * 100, color=WARM, linewidth=2)
-    ax.text(ls["original_seed_accuracy"] * 100 + 0.3, top * 0.97, "the split the original\nnotebook happened to use",
-            color=INK, va="top", fontsize=10)
+    ax.text(
+        ls["original_seed_accuracy"] * 100 + 0.3,
+        top * 0.97,
+        "the split the original\nnotebook happened to use",
+        color=INK,
+        va="top",
+        fontsize=10,
+    )
     ax.axvline(ls["mean"] * 100, color=INK, linewidth=1.2)
-    ax.text(ls["mean"] * 100 - 0.3, top * 0.97, f"average\n{ls['mean']*100:.0f}%", color=INK, va="top", ha="right",
-            fontsize=10)
+    ax.text(
+        ls["mean"] * 100 - 0.3,
+        top * 0.97,
+        f"average\n{ls['mean'] * 100:.0f}%",
+        color=INK,
+        va="top",
+        ha="right",
+        fontsize=10,
+    )
     ax.set_xlabel("Accuracy on the 20% test set (%)")
     ax.set_ylabel("Number of splits")
     ax.set_title("Same method, 200 different random splits")
@@ -127,8 +158,7 @@ def calibration_plot():
     obs = [b["observed"] * 100 for b in cal["bins"]]
     fig, ax = plt.subplots(figsize=(4.6, 4.2))
     ax.plot([0, 100], [0, 100], color=MUTED, linewidth=1)
-    ax.plot(pred, obs, color=GREEN, linewidth=2, marker="o", markersize=7, markeredgecolor="white",
-            markeredgewidth=1.5)
+    ax.plot(pred, obs, color=GREEN, linewidth=2, marker="o", markersize=7, markeredgecolor="white", markeredgewidth=1.5)
     ax.text(62, 52, "perfect\ncalibration", color=MUTED, fontsize=9.5)
     ax.set_xlabel("Predicted risk (%), 8 equal-sized groups")
     ax.set_ylabel("Actually had diabetes (%)")
@@ -150,8 +180,15 @@ def odds_ratios(model=None):
     ax.hlines(np.arange(len(s)), 1, s.values, color=GREEN, linewidth=2)
     ax.scatter(s.values, np.arange(len(s)), s=70, color=GREEN, zorder=3, edgecolor="white", linewidth=1.5)
     for i, v in enumerate(s.values):
-        ax.text(v + 0.06 if v >= 1 else v - 0.06, i, f"×{v:.2f}", va="center", ha="left" if v >= 1 else "right",
-                color=INK, fontsize=10)
+        ax.text(
+            v + 0.06 if v >= 1 else v - 0.06,
+            i,
+            f"×{v:.2f}",
+            va="center",
+            ha="left" if v >= 1 else "right",
+            color=INK,
+            fontsize=10,
+        )
     ax.set_yticks(np.arange(len(s)), s.index)
     ax.set_xlim(0.6, 3.5)
     ax.set_xlabel("Odds multiplier for a one-standard-deviation increase (1 = no effect)")
@@ -186,8 +223,9 @@ def recovery():
     width = 0.34
     for k, (col, color) in enumerate([("Insulin", GREEN), ("SkinThickness", WARM)]):
         vals = [max(rec[col][m]["r2"], 0) * 100 for m in methods]
-        bars = ax.bar(np.arange(3) + (k - 0.5) * (width + 0.03), vals, width, color=color,
-                      label=LABELS[col][0].split(",")[0])
+        bars = ax.bar(
+            np.arange(3) + (k - 0.5) * (width + 0.03), vals, width, color=color, label=LABELS[col][0].split(",")[0]
+        )
         for b, v in zip(bars, vals):
             ax.text(b.get_x() + b.get_width() / 2, v + 1.5, f"{v:.0f}%", ha="center", color=INK, fontsize=10)
     ax.set_xticks(np.arange(3), methods)
@@ -205,10 +243,12 @@ def imputation_spread():
     width, miss = np.array(sp["width"]), np.array(sp["insulin_missing"])
     bins = np.arange(0, 21, 1)
     fig, ax = plt.subplots(figsize=(7, 3.3))
-    ax.hist(np.clip(width[~miss], 0, 20), bins=bins, histtype="step", linewidth=2, color=GREEN,
-            label="Insulin was measured")
-    ax.hist(np.clip(width[miss], 0, 20), bins=bins, histtype="step", linewidth=2, color=WARM,
-            label="Insulin was missing")
+    ax.hist(
+        np.clip(width[~miss], 0, 20), bins=bins, histtype="step", linewidth=2, color=GREEN, label="Insulin was measured"
+    )
+    ax.hist(
+        np.clip(width[miss], 0, 20), bins=bins, histtype="step", linewidth=2, color=WARM, label="Insulin was missing"
+    )
     ax.set_xlabel("How far her estimate moves across the 30 fills (percentage points; last bar = 20 or more)")
     ax.set_ylabel("Number of women")
     ax.set_title("One woman, 30 plausible ways to fill the gaps")
@@ -223,8 +263,10 @@ def m3_models():
     fig, axes = plt.subplots(1, 2, figsize=(9.4, 3.9), sharey=True, gridspec_kw={"wspace": 0.08})
     ypos = np.arange(len(comp))
     colors = [WARM if n.startswith("Straight") else GREEN for n in comp.index]
-    for ax, col, title, lim in [(axes[0], "auc", "All women", (0.82, 0.86)),
-                                (axes[1], "auc_45plus", "Women 45 and over", (0.72, 0.80))]:
+    for ax, col, title, lim in [
+        (axes[0], "auc", "All women", (0.82, 0.86)),
+        (axes[1], "auc_45plus", "Women 45 and over", (0.72, 0.80)),
+    ]:
         ax.scatter(comp[col], ypos, s=60, c=colors, zorder=3, edgecolor="white", linewidth=1.5)
         for yy, v in zip(ypos, comp[col]):
             ax.text(v + (lim[1] - lim[0]) * 0.03, yy, f"{v:.3f}", va="center", color=INK, fontsize=9.5)
@@ -235,8 +277,14 @@ def m3_models():
     axes[0].set_yticks(ypos, comp.index)
     axes[0].set_xticks([0.82, 0.83, 0.84, 0.85])
     axes[1].set_xticks([0.72, 0.74, 0.76, 0.78])
-    fig.suptitle("Nine models, the same 50 splits. Orange is the straight-line model from Milestone 2.",
-                 x=0.02, ha="left", fontsize=12.5, fontweight="bold", color=INK)
+    fig.suptitle(
+        "Nine models, the same 50 splits. Orange is the straight-line model from Milestone 2.",
+        x=0.02,
+        ha="left",
+        fontsize=12.5,
+        fontweight="bold",
+        color=INK,
+    )
     fig.subplots_adjust(top=0.84)
     return fig
 
@@ -281,7 +329,9 @@ def shapes():
         ax.minorticks_off()
     age = np.array(sh["Age"]["grid"])
     axes[2].text(age[-1], np.exp(sh["Age"]["straight"][-1]) * 1.3, "straight", color=INK, fontsize=9.5, ha="right")
-    axes[2].text(age[-1], np.exp(sh["Age"]["curves"][-1]) * 0.6, "curved", color=INK, fontsize=9.5, ha="right", va="top")
+    axes[2].text(
+        age[-1], np.exp(sh["Age"]["curves"][-1]) * 0.6, "curved", color=INK, fontsize=9.5, ha="right", va="top"
+    )
     fig.suptitle("What each input does to the odds", x=0.02, ha="left", fontsize=13, fontweight="bold", color=INK)
     fig.subplots_adjust(top=0.82)
     return fig
@@ -396,8 +446,13 @@ def m5_bands():
     series = [("Old 85% rule (0.28)", [r["sensitivity"] for r in b["old_cutoff"]], WARM)]
     shades = {"2": "#9CCBB5", "5": GREEN, "10": "#15563A"}
     for r, v in b["by_ratio"].items():
-        series.append((f"{r}\u00d7 cut-off ({_metrics()['m5']['costs']['ratios'][r]['cutoff']:.2f})",
-                       [x["sensitivity"] for x in v["at_cost_cutoff"]], shades[r]))
+        series.append(
+            (
+                f"{r}\u00d7 cut-off ({_metrics()['m5']['costs']['ratios'][r]['cutoff']:.2f})",
+                [x["sensitivity"] for x in v["at_cost_cutoff"]],
+                shades[r],
+            )
+        )
     fig, ax = plt.subplots(figsize=(8.2, 3.9))
     w = 0.2
     for i, (name, vals, color) in enumerate(series):
@@ -417,8 +472,14 @@ def m5_bands():
 def m6_importance():
     """Milestone 6: which inputs matter. Permutation importance (left) and SHAP share for two model types (right)."""
     m6 = _metrics()["m6"]
-    names = {"Pregnancies": "Pregnancies", "Glucose": "Glucose", "BloodPressure": "Blood pressure", "BMI": "BMI",
-             "DiabetesPedigreeFunction": "Family history", "Age": "Age"}
+    names = {
+        "Pregnancies": "Pregnancies",
+        "Glucose": "Glucose",
+        "BloodPressure": "Blood pressure",
+        "BMI": "BMI",
+        "DiabetesPedigreeFunction": "Family history",
+        "Age": "Age",
+    }
     perm = m6["permutation"]
     order = sorted(perm, key=lambda f: perm[f]["mean"])
     fig, (a1, a2) = plt.subplots(1, 2, figsize=(10.4, 3.8), gridspec_kw={"width_ratios": [1, 1.05]})
@@ -451,11 +512,14 @@ def m6_curves():
     """Milestone 6: partial dependence (average) and ICE (individual women) for glucose, BMI and age."""
     from . import explain
     from .modeling import current_features
+
     X, y = load_data()
     Xc = X[current_features(list(X.columns))]
     model = explain.fit_current(Xc, y)
     fig, axes = plt.subplots(1, 3, figsize=(11, 3.7), sharey=True)
-    for ax, (f, title, unit) in zip(axes, [("Glucose", "Glucose", "mg/dL"), ("BMI", "BMI", "kg/m\u00b2"), ("Age", "Age", "years")]):
+    for ax, (f, title, unit) in zip(
+        axes, [("Glucose", "Glucose", "mg/dL"), ("BMI", "BMI", "kg/m\u00b2"), ("Age", "Age", "years")]
+    ):
         grid, avg, ice = explain.partial_dependence(model, Xc, f)
         for row in ice:
             ax.plot(grid, row * 100, color=GREEN, alpha=0.16, linewidth=1)
@@ -464,8 +528,15 @@ def m6_curves():
         ax.set_title(title)
         if f == "BMI":
             ax.axvline(30, color=WARM, linewidth=1.2, linestyle="--")
-            ax.text(30.6, 93, "flat stretch\nstarts near 30", color=WARM, fontsize=9, va="top",
-                    bbox={"facecolor": "white", "edgecolor": "none", "alpha": 0.85, "pad": 1.5})
+            ax.text(
+                30.6,
+                93,
+                "flat stretch\nstarts near 30",
+                color=WARM,
+                fontsize=9,
+                va="top",
+                bbox={"facecolor": "white", "edgecolor": "none", "alpha": 0.85, "pad": 1.5},
+            )
     axes[0].set_ylabel("Predicted risk (%)")
     axes[0].set_ylim(0, 100)
     fig.tight_layout()
@@ -478,15 +549,21 @@ def m6_counterfactual():
     ratios = list(cf)
     fig, ax = plt.subplots(figsize=(8.2, 3.7))
     w = 0.25
-    series = [("Glucose lower by up to 20 mg/dL", "glucose_alone", GREEN), ("BMI lower by up to 10%", "bmi_alone", WARM),
-              ("Either one", "either", "#15563A")]
+    series = [
+        ("Glucose lower by up to 20 mg/dL", "glucose_alone", GREEN),
+        ("BMI lower by up to 10%", "bmi_alone", WARM),
+        ("Either one", "either", "#15563A"),
+    ]
     for i, (name, key, color) in enumerate(series):
         xs = np.arange(len(ratios)) + (i - 1) * w
         vals = [cf[r][key] * 100 for r in ratios]
         ax.bar(xs, vals, width=w * 0.92, color=color, label=name)
         for x, v in zip(xs, vals):
             ax.text(x, v + 1.2, f"{v:.0f}%", ha="center", fontsize=9, color=INK)
-    ax.set_xticks(np.arange(len(ratios)), [f"{r}\u00d7 cut-off ({cf[r]['cutoff']:.2f})\n{cf[r]['flagged']} of 768 flagged" for r in ratios])
+    ax.set_xticks(
+        np.arange(len(ratios)),
+        [f"{r}\u00d7 cut-off ({cf[r]['cutoff']:.2f})\n{cf[r]['flagged']} of 768 flagged" for r in ratios],
+    )
     ax.set_ylim(0, 100)
     ax.set_ylabel("Percent of flagged women cleared")
     ax.set_title("Share of flagged women a realistic change would clear")
@@ -498,8 +575,10 @@ def m6_counterfactual():
 def m7_ranges():
     """Milestone 7: the 95% bootstrap range around every woman's estimated risk, women sorted by risk."""
     from . import uncertainty
+
     X, y = load_data()
     from .modeling import current_features
+
     Xc = X[current_features(list(X.columns))]
     t = uncertainty.tables_from_json(json.loads((REPORTS / "bootstrap.json").read_text()))
     filled = Xc.fillna(Xc.median())[t["features"]].to_numpy()
@@ -529,14 +608,35 @@ def m7_zones():
     oof = pd.read_csv(REPORTS / "oof.csv")
     bins = np.linspace(0, 1, 41)
     fig, ax = plt.subplots(figsize=(8.4, 3.9))
-    ax.hist(oof.loc[oof.outcome == 0, "p_current"], bins=bins, color=GREEN, alpha=0.75, label="Women without diabetes", edgecolor="white")
-    ax.hist(oof.loc[oof.outcome == 1, "p_current"], bins=bins, color=WARM, alpha=0.75, label="Women with diabetes", edgecolor="white")
+    ax.hist(
+        oof.loc[oof.outcome == 0, "p_current"],
+        bins=bins,
+        color=GREEN,
+        alpha=0.75,
+        label="Women without diabetes",
+        edgecolor="white",
+    )
+    ax.hist(
+        oof.loc[oof.outcome == 1, "p_current"],
+        bins=bins,
+        color=WARM,
+        alpha=0.75,
+        label="Women with diabetes",
+        edgecolor="white",
+    )
     top = ax.get_ylim()[1]
     th = m7["page_thresholds"]
     ax.axvspan(th["0.1"]["low"], th["0.1"]["high"], color=INK, alpha=0.10, linewidth=0)
     ax.axvspan(th["0.2"]["low"], th["0.2"]["high"], color=INK, alpha=0.22, linewidth=0)
-    ax.text(0.57, top * 0.98, "lighter band: too uncertain at the 90% level\ndarker band: too uncertain at the 80% level", ha="left", va="top",
-            fontsize=9.5, color=INK)
+    ax.text(
+        0.57,
+        top * 0.98,
+        "lighter band: too uncertain at the 90% level\ndarker band: too uncertain at the 80% level",
+        ha="left",
+        va="top",
+        fontsize=9.5,
+        color=INK,
+    )
     ax.set_xlabel("Estimated risk")
     ax.set_ylabel("Women")
     ax.set_xlim(0, 1)
@@ -552,7 +652,9 @@ def m7_coverage():
     alphas = list(c)
     fig, (a1, a2) = plt.subplots(1, 2, figsize=(10.4, 3.8), gridspec_kw={"width_ratios": [1, 1]})
     w = 0.34
-    for j, (key, label, color) in enumerate([("cov0", "Women without diabetes", GREEN), ("cov1", "Women with diabetes", WARM)]):
+    for j, (key, label, color) in enumerate(
+        [("cov0", "Women without diabetes", GREEN), ("cov1", "Women with diabetes", WARM)]
+    ):
         xs = np.arange(len(alphas)) + (j - 0.5) * w
         vals = [c[a][key] * 100 for a in alphas]
         a1.bar(xs, vals, width=w * 0.92, color=color, label=label)
@@ -560,7 +662,10 @@ def m7_coverage():
             a1.text(x, v - 7, f"{v:.0f}%", ha="center", fontsize=10, color="white")
     for i, a in enumerate(alphas):
         a1.hlines(c[a]["target"] * 100, i - 0.45, i + 0.45, color=INK, linewidth=1.6, linestyle="--")
-    a1.set_xticks(np.arange(len(alphas)), [f"{round((1 - float(a)) * 100)}% level\n(target {c[a]['target'] * 100:.0f}%)" for a in alphas])
+    a1.set_xticks(
+        np.arange(len(alphas)),
+        [f"{round((1 - float(a)) * 100)}% level\n(target {c[a]['target'] * 100:.0f}%)" for a in alphas],
+    )
     a1.set_ylim(0, 100)
     a1.set_ylabel("Women found in the rule's set (%)")
     a1.set_title("The guarantee holds on average")
@@ -592,20 +697,53 @@ def m7_coverage():
 def m8_shift():
     """Milestone 8: how different are the NHANES women from the Pima women, on the model's inputs?"""
     from . import external
+
     X, _ = load_data()
     nh = external.load_table()
     fig, axes = plt.subplots(1, 4, figsize=(11.2, 3.3))
-    for ax, (col, label, hi) in zip(axes, [("Age", "Age (years)", 85), ("Glucose", "Glucose (mg/dL)", 260),
-                                           ("BMI", "BMI", 60), ("Pregnancies", "Pregnancies", 12)]):
-        bins = np.arange(0, 13) - 0.5 if col == "Pregnancies" else np.linspace(X[col].dropna().min() * 0 + (15 if col == "Age" else 40 if col == "Glucose" else 15 if col == "BMI" else 0), hi, 25)
-        ax.hist(X[col].dropna(), bins=bins, density=True, histtype="stepfilled", color=WARM, alpha=0.45, label="Pima women")
-        ax.hist(nh[col].dropna(), bins=bins, density=True, histtype="stepfilled", color=GREEN, alpha=0.45, label="NHANES women")
+    for ax, (col, label, hi) in zip(
+        axes,
+        [
+            ("Age", "Age (years)", 85),
+            ("Glucose", "Glucose (mg/dL)", 260),
+            ("BMI", "BMI", 60),
+            ("Pregnancies", "Pregnancies", 12),
+        ],
+    ):
+        bins = (
+            np.arange(0, 13) - 0.5
+            if col == "Pregnancies"
+            else np.linspace(
+                X[col].dropna().min() * 0
+                + (15 if col == "Age" else 40 if col == "Glucose" else 15 if col == "BMI" else 0),
+                hi,
+                25,
+            )
+        )
+        ax.hist(
+            X[col].dropna(), bins=bins, density=True, histtype="stepfilled", color=WARM, alpha=0.45, label="Pima women"
+        )
+        ax.hist(
+            nh[col].dropna(),
+            bins=bins,
+            density=True,
+            histtype="stepfilled",
+            color=GREEN,
+            alpha=0.45,
+            label="NHANES women",
+        )
         ax.set_xlabel(label)
         ax.set_yticks([])
         ax.grid(axis="y", visible=False)
     axes[0].legend(frameon=False, fontsize=9, loc="upper right")
     axes[0].set_ylabel("Share of women")
-    fig.suptitle("NHANES women are older, lighter and have had fewer pregnancies", fontsize=12, fontweight="bold", x=0.01, ha="left")
+    fig.suptitle(
+        "NHANES women are older, lighter and have had fewer pregnancies",
+        fontsize=12,
+        fontweight="bold",
+        x=0.01,
+        ha="left",
+    )
     fig.tight_layout(rect=(0, 0, 1, 0.92))
     return fig
 
@@ -631,9 +769,17 @@ def m8_calibration():
     a1.set_title("The risks run far too high on NHANES")
     a1.legend(frameon=False, fontsize=9, loc="upper left")
     a1.grid(axis="x", visible=False)
-    rows = [("Pima women,\nunseen (50 splits)", cur["oof_auc"], cur["oof_auc_ci"][0], cur["oof_auc_ci"][1], WARM),
-            ("NHANES women,\nthe model", m8["auc"]["value"], m8["auc"]["low"], m8["auc"]["high"], GREEN),
-            ("NHANES women,\nglucose alone", m8["glucose_only"]["auc"], m8["glucose_only"]["low"], m8["glucose_only"]["high"], MUTED)]
+    rows = [
+        ("Pima women,\nunseen (50 splits)", cur["oof_auc"], cur["oof_auc_ci"][0], cur["oof_auc_ci"][1], WARM),
+        ("NHANES women,\nthe model", m8["auc"]["value"], m8["auc"]["low"], m8["auc"]["high"], GREEN),
+        (
+            "NHANES women,\nglucose alone",
+            m8["glucose_only"]["auc"],
+            m8["glucose_only"]["low"],
+            m8["glucose_only"]["high"],
+            MUTED,
+        ),
+    ]
     for i, (lab, v, lo, hi, col) in enumerate(rows):
         a2.hlines(i, lo, hi, color=col, linewidth=2.2)
         a2.plot([v], [i], "o", color=col, markersize=8)
@@ -653,8 +799,10 @@ def m8_cutoffs():
     m8 = _metrics()["m8"]
     fig, axes = plt.subplots(1, 2, figsize=(10.4, 3.5), sharey=True)
     ratios = list(m8["cutoffs"])
-    for ax, key, title in [(axes[0], "cutoffs_pima", "Pima women (35 in 100 have diabetes)"),
-                           (axes[1], "cutoffs", "NHANES women (4 in 100)")]:
+    for ax, key, title in [
+        (axes[0], "cutoffs_pima", "Pima women (35 in 100 have diabetes)"),
+        (axes[1], "cutoffs", "NHANES women (4 in 100)"),
+    ]:
         xs = np.arange(len(ratios))
         caught = [m8[key][r]["caught_per_100"] for r in ratios]
         missed = [m8[key][r]["missed_per_100"] for r in ratios]
@@ -682,8 +830,13 @@ def m9_maps():
     frame = pd.read_csv(REPORTS / "m9_maps.csv")
     trust = _metrics()["m9"]["trust"]
     fig, axes = plt.subplots(1, 2, figsize=(10.4, 4.2))
-    for ax, (a, b, title, key) in zip(axes, [("pc1", "pc2", "PCA: a flat view that keeps the largest spreads", "pca"),
-                                              ("umap1", "umap2", "UMAP: a map that keeps neighbours together", "umap")]):
+    for ax, (a, b, title, key) in zip(
+        axes,
+        [
+            ("pc1", "pc2", "PCA: a flat view that keeps the largest spreads", "pca"),
+            ("umap1", "umap2", "UMAP: a map that keeps neighbours together", "umap"),
+        ],
+    ):
         for out, col, lab in [(0, GREEN, "No diabetes"), (1, WARM, "Diabetes")]:
             m = frame.outcome == out
             ax.scatter(frame.loc[m, a], frame.loc[m, b], s=12, color=col, alpha=0.55, linewidths=0, label=lab)
@@ -703,8 +856,15 @@ def m9_clusters():
     ks = [int(k) for k in scan]
     fig, (a1, a2) = plt.subplots(1, 2, figsize=(10.4, 3.7))
     a1.plot(ks, [scan[str(k)]["silhouette"] for k in ks], "o-", color=GREEN, linewidth=2, label="The 768 women")
-    a1.fill_between(ks, [scan[str(k)]["null_mean"] for k in ks], [scan[str(k)]["null_high"] for k in ks], color=MUTED, alpha=0.3, linewidth=0,
-                    label="Data with no groups (typical to 95th)")
+    a1.fill_between(
+        ks,
+        [scan[str(k)]["null_mean"] for k in ks],
+        [scan[str(k)]["null_high"] for k in ks],
+        color=MUTED,
+        alpha=0.3,
+        linewidth=0,
+        label="Data with no groups (typical to 95th)",
+    )
     a1.set_xlabel("Number of groups asked for")
     a1.set_ylabel("Separation score (silhouette)")
     a1.set_ylim(0, 0.5)
@@ -724,6 +884,7 @@ def m9_clusters():
 def m9_reach():
     """Milestone 9: how far each woman is from the typical Pima woman, for the Pima and NHANES women."""
     from . import external, structure
+
     X, _ = load_data()
     ref = structure.reference(X)
     nh = external.load_table()
@@ -735,7 +896,9 @@ def m9_reach():
     top = ax.get_ylim()[1]
     ax.axvline(ref["q95"], color=INK, linewidth=1, linestyle="--")
     ax.axvline(ref["q99"], color=INK, linewidth=1, linestyle=":")
-    ax.text(ref["q95"] - 0.08, top * 0.97, "95 in 100 Pima\nwomen are closer", fontsize=9, color=INK, ha="right", va="top")
+    ax.text(
+        ref["q95"] - 0.08, top * 0.97, "95 in 100 Pima\nwomen are closer", fontsize=9, color=INK, ha="right", va="top"
+    )
     ax.text(ref["q99"] + 0.08, top * 0.97, "99 in 100", fontsize=9, color=INK, ha="left", va="top")
     ax.set_xlim(0, 7)
     ax.set_xlabel("Distance from the typical Pima woman (in combined standard deviations)")

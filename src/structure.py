@@ -8,6 +8,7 @@ Two questions, both asked without looking at who has diabetes until the end.
 Everything here uses the model's six inputs, filled and rescaled the same way the model does it. The cluster-as-input
 test runs inside the cross-validation, so the clusters are found on training women only (no leak).
 """
+
 import warnings
 
 import numpy as np
@@ -28,8 +29,8 @@ from .data import ROOT, load_data
 from .modeling import SEED, current_features
 
 KS = list(range(2, 9))
-N_NULL = 30            # reference data sets drawn from one smooth blob with the same averages and correlations
-N_STABLE = 30          # resamples for the stability check
+N_NULL = 30  # reference data sets drawn from one smooth blob with the same averages and correlations
+N_STABLE = 30  # resamples for the stability check
 MAPS_CSV = ROOT / "reports" / "m9_maps.csv"
 
 
@@ -45,18 +46,24 @@ def prepare(X: pd.DataFrame) -> np.ndarray:
 # ----------------------------------------------------------------------------- maps
 def pca_summary(Z: np.ndarray, cols) -> dict:
     p = PCA().fit(Z)
-    return {"explained": [float(v) for v in p.explained_variance_ratio_],
-            "loadings": {f"PC{i + 1}": {c: float(v) for c, v in zip(cols, p.components_[i])} for i in range(3)}}
+    return {
+        "explained": [float(v) for v in p.explained_variance_ratio_],
+        "loadings": {f"PC{i + 1}": {c: float(v) for c, v in zip(cols, p.components_[i])} for i in range(3)},
+    }
 
 
 def make_maps(Z: np.ndarray, y: np.ndarray) -> tuple:
     """PCA and UMAP in two dimensions, with a score for how faithfully each keeps each woman's neighbours."""
     import umap
+
     pca = PCA(n_components=2).fit_transform(Z)
     with warnings.catch_warnings():
         warnings.simplefilter("ignore")
         um = umap.UMAP(n_neighbors=15, min_dist=0.1, random_state=SEED).fit_transform(Z)
-    trust = {"pca": float(trustworthiness(Z, pca, n_neighbors=15)), "umap": float(trustworthiness(Z, um, n_neighbors=15))}
+    trust = {
+        "pca": float(trustworthiness(Z, pca, n_neighbors=15)),
+        "umap": float(trustworthiness(Z, um, n_neighbors=15)),
+    }
     frame = pd.DataFrame({"pc1": pca[:, 0], "pc2": pca[:, 1], "umap1": um[:, 0], "umap2": um[:, 1], "outcome": y})
     return frame, trust
 
@@ -79,11 +86,19 @@ def cluster_scan(Z: np.ndarray) -> dict:
         # stability: cluster two resamples, label every woman with each, and see whether the two labellings agree
         aris = []
         for _ in range(N_STABLE):
-            a, b = (KMeans(k, n_init=5, random_state=int(rng.integers(1e6))).fit(Z[rng.integers(0, len(Z), len(Z))]) for _ in range(2))
+            a, b = (
+                KMeans(k, n_init=5, random_state=int(rng.integers(1e6))).fit(Z[rng.integers(0, len(Z), len(Z))])
+                for _ in range(2)
+            )
             aris.append(adjusted_rand_score(a.predict(Z), b.predict(Z)))
         gm = GaussianMixture(k, n_init=3, random_state=SEED).fit(Z)
-        out[str(k)] = {"silhouette": float(sil), "null_mean": float(np.mean(ref)), "null_high": float(np.percentile(ref, 95)),
-                       "stability": float(np.mean(aris)), "bic": float(gm.bic(Z))}
+        out[str(k)] = {
+            "silhouette": float(sil),
+            "null_mean": float(np.mean(ref)),
+            "null_high": float(np.percentile(ref, 95)),
+            "stability": float(np.mean(aris)),
+            "bic": float(gm.bic(Z)),
+        }
     return out
 
 
@@ -174,9 +189,16 @@ def odd_records(X_all: pd.DataFrame, scores: pd.DataFrame, top: int = 15) -> tup
     rows = []
     for idx in consensus.index[:top]:
         col = z_all.loc[idx].abs().idxmax()
-        rows.append({"row": int(idx), "consensus_rank": float(consensus[idx]),
-                     "most_unusual_value": col, "value": float(X_all.loc[idx, col]), "z": float(z_all.loc[idx, col]),
-                     **{c: (None if pd.isna(X_all.loc[idx, c]) else float(X_all.loc[idx, c])) for c in X_all.columns}})
+        rows.append(
+            {
+                "row": int(idx),
+                "consensus_rank": float(consensus[idx]),
+                "most_unusual_value": col,
+                "value": float(X_all.loc[idx, col]),
+                "z": float(z_all.loc[idx, col]),
+                **{c: (None if pd.isna(X_all.loc[idx, c]) else float(X_all.loc[idx, c])) for c in X_all.columns},
+            }
+        )
     return rows, consensus
 
 
@@ -186,18 +208,29 @@ def error_check(y: np.ndarray, p: np.ndarray, score: np.ndarray, top_share: floa
     odd = score >= cut
     err = np.abs(y - p)
     from scipy.stats import spearmanr
-    return {"n_odd": int(odd.sum()), "rate_odd": float(y[odd].mean()), "rate_rest": float(y[~odd].mean()),
-            "mean_error_odd": float(err[odd].mean()), "mean_error_rest": float(err[~odd].mean()),
-            "auc_odd": float(roc_auc_score(y[odd], p[odd])) if 0 < y[odd].sum() < odd.sum() else None,
-            "auc_rest": float(roc_auc_score(y[~odd], p[~odd])),
-            "spearman_error_vs_oddness": float(spearmanr(score, err)[0])}
+
+    return {
+        "n_odd": int(odd.sum()),
+        "rate_odd": float(y[odd].mean()),
+        "rate_rest": float(y[~odd].mean()),
+        "mean_error_odd": float(err[odd].mean()),
+        "mean_error_rest": float(err[~odd].mean()),
+        "auc_odd": float(roc_auc_score(y[odd], p[odd])) if 0 < y[odd].sum() < odd.sum() else None,
+        "auc_rest": float(roc_auc_score(y[~odd], p[~odd])),
+        "spearman_error_vs_oddness": float(spearmanr(score, err)[0]),
+    }
 
 
 def rule_flags(X_all: pd.DataFrame) -> dict:
     """Values that are suspicious on plain medical or measurement grounds, whatever the other inputs say."""
-    return {"insulin_over_600": int((X_all.Insulin > 600).sum()), "skin_over_60": int((X_all.SkinThickness > 60).sum()),
-            "bmi_over_60": int((X_all.BMI > 60).sum()), "pregnancies_over_14": int((X_all.Pregnancies > 14).sum()),
-            "bp_under_40": int((X_all.BloodPressure < 40).sum()), "glucose_under_50": int((X_all.Glucose < 50).sum())}
+    return {
+        "insulin_over_600": int((X_all.Insulin > 600).sum()),
+        "skin_over_60": int((X_all.SkinThickness > 60).sum()),
+        "bmi_over_60": int((X_all.BMI > 60).sum()),
+        "pregnancies_over_14": int((X_all.Pregnancies > 14).sum()),
+        "bp_under_40": int((X_all.BloodPressure < 40).sum()),
+        "glucose_under_50": int((X_all.Glucose < 50).sum()),
+    }
 
 
 # ----------------------------------------------------------------------------- "does she look like the training women?"
@@ -213,10 +246,18 @@ def reference(X_all: pd.DataFrame) -> dict:
     Z = ((F - mu) / sd).to_numpy()
     inv = np.linalg.inv(np.cov(Z, rowvar=False))
     d = np.sqrt(np.einsum("ij,jk,ik->i", Z, inv, Z))
-    return {"features": cols, "fill": [float(fill[c]) for c in cols], "lo": [float(lo[c]) for c in cols],
-            "hi": [float(hi[c]) for c in cols], "mu": [float(mu[c]) for c in cols], "sd": [float(sd[c]) for c in cols],
-            "inv": [[float(v) for v in row] for row in inv], "q95": float(np.quantile(d, 0.95)), "q99": float(np.quantile(d, 0.99)),
-            "distances": d}
+    return {
+        "features": cols,
+        "fill": [float(fill[c]) for c in cols],
+        "lo": [float(lo[c]) for c in cols],
+        "hi": [float(hi[c]) for c in cols],
+        "mu": [float(mu[c]) for c in cols],
+        "sd": [float(sd[c]) for c in cols],
+        "inv": [[float(v) for v in row] for row in inv],
+        "q95": float(np.quantile(d, 0.95)),
+        "q99": float(np.quantile(d, 0.99)),
+        "distances": d,
+    }
 
 
 def export_reference(ref: dict) -> dict:
@@ -235,10 +276,12 @@ def distance(ref: dict, table: pd.DataFrame) -> np.ndarray:
 
 def reach_check(X_all: pd.DataFrame, y: np.ndarray, p_oof: np.ndarray) -> dict:
     """Would a 'looks unlike the training women' flag have warned about the NHANES women of Milestone 8?"""
-    from . import external
-    from scipy.stats import spearmanr
-    from . import uncertainty
     import json
+
+    from scipy.stats import spearmanr
+
+    from . import external, uncertainty
+
     ref = reference(X_all)
     nh = external.predictions()
     d_nh = distance(ref, nh)
@@ -246,8 +289,13 @@ def reach_check(X_all: pd.DataFrame, y: np.ndarray, p_oof: np.ndarray) -> dict:
     yn, pn = nh["Outcome"].to_numpy(), nh["p"].to_numpy()
 
     def group(m):
-        return {"n": int(m.sum()), "positives": int(yn[m].sum()), "mean_predicted": float(pn[m].mean()), "observed": float(yn[m].mean()),
-                "auc": float(roc_auc_score(yn[m], pn[m])) if 0 < yn[m].sum() < m.sum() else None}
+        return {
+            "n": int(m.sum()),
+            "positives": int(yn[m].sum()),
+            "mean_predicted": float(pn[m].mean()),
+            "observed": float(yn[m].mean()),
+            "auc": float(roc_auc_score(yn[m], pn[m])) if 0 < yn[m].sum() < m.sum() else None,
+        }
 
     # are unusual women also the ones whose range is widest? (Milestone 7 tables)
     t = uncertainty.tables_from_json(json.loads((ROOT / "reports" / "bootstrap.json").read_text()))
@@ -255,12 +303,19 @@ def reach_check(X_all: pd.DataFrame, y: np.ndarray, p_oof: np.ndarray) -> dict:
     filled = X_all[cols].fillna(X_all[cols].median()).to_numpy()
     pr = uncertainty.risks_from_tables(t, filled)
     width = np.percentile(pr, 97.5, axis=1) - np.percentile(pr, 2.5, axis=1)
-    return {"q95": ref["q95"], "q99": ref["q99"], "median_pima": float(np.median(ref["distances"])),
-            "median_nhanes": float(np.median(d_nh)), "nhanes_over_q95": float(flag.mean()), "nhanes_over_q99": float((d_nh > ref["q99"]).mean()),
-            "flagged": group(flag), "typical": group(~flag),
-            "width_vs_distance": float(spearmanr(ref["distances"], width)[0]),
-            "pima_over_q95_width": float(np.median(width[ref["distances"] > ref["q95"]])),
-            "pima_rest_width": float(np.median(width[ref["distances"] <= ref["q95"]]))}
+    return {
+        "q95": ref["q95"],
+        "q99": ref["q99"],
+        "median_pima": float(np.median(ref["distances"])),
+        "median_nhanes": float(np.median(d_nh)),
+        "nhanes_over_q95": float(flag.mean()),
+        "nhanes_over_q99": float((d_nh > ref["q99"]).mean()),
+        "flagged": group(flag),
+        "typical": group(~flag),
+        "width_vs_distance": float(spearmanr(ref["distances"], width)[0]),
+        "pima_over_q95_width": float(np.median(width[ref["distances"] > ref["q95"]])),
+        "pima_rest_width": float(np.median(width[ref["distances"] <= ref["q95"]])),
+    }
 
 
 def eight_input_check(X_all: pd.DataFrame) -> dict:
@@ -270,8 +325,13 @@ def eight_input_check(X_all: pd.DataFrame) -> dict:
     Z = ((F - F.mean()) / F.std()).to_numpy()
     sc = oddness(X_all, Z)
     rank = sc.rank(ascending=False).mean(axis=1).rank()
-    picks = {"insulin_846": X_all.Insulin.idxmax(), "skinfold_99": X_all.SkinThickness.idxmax(), "bmi_67": X_all.BMI.idxmax(),
-             "pregnancies_17": X_all.Pregnancies.idxmax(), "bp_24": X_all.BloodPressure.idxmin()}
+    picks = {
+        "insulin_846": X_all.Insulin.idxmax(),
+        "skinfold_99": X_all.SkinThickness.idxmax(),
+        "bmi_67": X_all.BMI.idxmax(),
+        "pregnancies_17": X_all.Pregnancies.idxmax(),
+        "bp_24": X_all.BloodPressure.idxmin(),
+    }
     return {k: {"row": int(i), "rank_of_768": float(rank[i])} for k, i in picks.items()}
 
 
@@ -289,8 +349,10 @@ def run(cv, p_oof: np.ndarray, rerun_maps: bool = False) -> dict:
         res["trust"] = trust
     else:
         frame = pd.read_csv(MAPS_CSV)
-        res["trust"] = {"pca": float(trustworthiness(Z, frame[["pc1", "pc2"]].to_numpy(), n_neighbors=15)),
-                        "umap": float(trustworthiness(Z, frame[["umap1", "umap2"]].to_numpy(), n_neighbors=15))}
+        res["trust"] = {
+            "pca": float(trustworthiness(Z, frame[["pc1", "pc2"]].to_numpy(), n_neighbors=15)),
+            "umap": float(trustworthiness(Z, frame[["umap1", "umap2"]].to_numpy(), n_neighbors=15)),
+        }
     scan = cluster_scan(Z)
     res["scan"] = scan
     best = max(scan, key=lambda k: scan[k]["silhouette"])
@@ -305,10 +367,14 @@ def run(cv, p_oof: np.ndarray, rerun_maps: bool = False) -> dict:
     res["odd_records"] = rows
     res["rules"] = rule_flags(X_all)
     res["error_check"] = {c: error_check(yv, p_oof, scores[c].to_numpy()) for c in scores}
-    res["agreement"] = {f"{a}_{b}": float(scores[a].corr(scores[b], method="spearman"))
-                        for a, b in [("isolation", "lof"), ("isolation", "mahalanobis"), ("lof", "mahalanobis")]}
+    res["agreement"] = {
+        f"{a}_{b}": float(scores[a].corr(scores[b], method="spearman"))
+        for a, b in [("isolation", "lof"), ("isolation", "mahalanobis"), ("lof", "mahalanobis")]
+    }
     res["eight_inputs"] = eight_input_check(X_all)
-    res["six_inputs"] = {k: {"row": v["row"], "rank_of_768": float(rank6[v["row"]])} for k, v in res["eight_inputs"].items()}
+    res["six_inputs"] = {
+        k: {"row": v["row"], "rank_of_768": float(rank6[v["row"]])} for k, v in res["eight_inputs"].items()
+    }
     res["reach"] = reach_check(X_all, yv, p_oof)
     # does removing the most unusual women from TRAINING (tested on everyone) change the model?
     flagged = consensus.index[: int(0.02 * len(y))]
@@ -322,6 +388,9 @@ def run(cv, p_oof: np.ndarray, rerun_maps: bool = False) -> dict:
         aucs_all.append(roc_auc_score(yv[te], m_all.predict_proba(Xc.iloc[te])[:, 1]))
         aucs_trim.append(roc_auc_score(yv[te], m_trim.predict_proba(Xc.iloc[te])[:, 1]))
     n_test = int(len(y) / 5)
-    res["trim_test"] = {"auc_all": float(np.mean(aucs_all)), "auc_trimmed": float(np.mean(aucs_trim)),
-                        **corrected_ttest(aucs_trim, aucs_all, len(y) - n_test, n_test)}
+    res["trim_test"] = {
+        "auc_all": float(np.mean(aucs_all)),
+        "auc_trimmed": float(np.mean(aucs_trim)),
+        **corrected_ttest(aucs_trim, aucs_all, len(y) - n_test, n_test),
+    }
     return res

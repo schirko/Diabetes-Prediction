@@ -1,4 +1,5 @@
 """Checks that guard the claims the project makes. Run with: python -m pytest"""
+
 import json
 import math
 
@@ -6,9 +7,9 @@ import numpy as np
 import pandas as pd
 from sklearn.metrics import roc_auc_score
 
-from src.data import FEATURES, ROOT, ZERO_MEANS_MISSING, load_data, load_raw
-from src.evaluate import confusion_at, export_model, pick_threshold
 from src import uncertainty
+from src.data import FEATURES, ROOT, ZERO_MEANS_MISSING, load_data, load_raw
+from src.evaluate import confusion_at, export_model
 from src.modeling import LEFT_OUT, current_features, logistic
 
 
@@ -19,7 +20,7 @@ def test_zeros_become_missing():
     for col in ZERO_MEANS_MISSING:
         assert X[col].isna().sum() == (raw[col] == 0).sum()
         assert (X[col].dropna() > 0).all()
-    assert X["Pregnancies"].isna().sum() == 0          # zero pregnancies is a real value
+    assert X["Pregnancies"].isna().sum() == 0  # zero pregnancies is a real value
 
 
 def test_exported_model_matches_scikit_learn():
@@ -48,6 +49,7 @@ def test_current_model_leaves_out_insulin_and_skinfold():
 def test_curves_export_matches_scikit_learn():
     """The page runs the curves model from lookup tables; that must equal scikit-learn's answer."""
     from src import nonlinear as nl
+
     X, y = load_data()
     Xc = X[current_features(FEATURES)]
     m = nl.export_curves_model(Xc, y)
@@ -59,6 +61,7 @@ def test_curves_export_matches_scikit_learn():
 
 def test_every_missing_data_strategy_runs_and_never_sees_a_gap():
     from src.missing import strategies
+
     X, y = load_data()
     for name, model in strategies().items():
         p = model.fit(X.iloc[:300], y.iloc[:300]).predict_proba(X.iloc[300:400])[:, 1]
@@ -68,7 +71,9 @@ def test_every_missing_data_strategy_runs_and_never_sees_a_gap():
 def test_corrected_ttest():
     """With no correction term it must equal an ordinary paired t-test; the correction can only widen it."""
     from scipy import stats
+
     from src.contest import corrected_ttest
+
     rng = np.random.default_rng(0)
     a, b = rng.normal(0.85, 0.02, 15), rng.normal(0.84, 0.02, 15)
     plain = corrected_ttest(a, b, n_train=1, n_test=0)
@@ -99,6 +104,7 @@ def test_saved_threshold_meets_the_screening_target():
 
 def test_cost_based_cutoff_formula():
     from src import decision
+
     assert decision.cutoff_for_ratio(5) == 0.17
     assert decision.cutoff_for_ratio(2) == 0.33
     assert decision.cutoff_for_ratio(10) == 0.09
@@ -124,6 +130,7 @@ def test_exact_contributions_add_up_to_the_prediction():
     from src import explain
     from src import nonlinear as nl
     from src.modeling import current_features
+
     X, y = load_data()
     Xc = X[current_features(FEATURES)]
     m = nl.export_curves_model(Xc, y)
@@ -137,17 +144,25 @@ def test_counterfactual_is_the_smallest_change_that_clears_her():
     from src import explain
     from src import nonlinear as nl
     from src.modeling import current_features
+
     X, y = load_data()
     Xc = X[current_features(FEATURES)]
     m = nl.export_curves_model(Xc, y)
-    woman = {"Pregnancies": 2, "Glucose": 122, "BloodPressure": 72.0, "BMI": 31.0, "DiabetesPedigreeFunction": 0.45, "Age": 30}
+    woman = {
+        "Pregnancies": 2,
+        "Glucose": 122,
+        "BloodPressure": 72.0,
+        "BMI": 31.0,
+        "DiabetesPedigreeFunction": 0.45,
+        "Age": 30,
+    }
     vals = [woman[f] for f in m["features"]]
     cut = 0.33
     out = explain.counterfactual(m, vals, cut, "Glucose", 20.0)
     assert out["needed"] == 10.0 and out["risk"] < cut
     one_less = vals.copy()
     one_less[m["features"].index("Glucose")] -= out["needed"] - 1
-    assert explain._z(m, one_less) >= np.log(cut / (1 - cut))      # one step earlier she is still flagged
+    assert explain._z(m, one_less) >= np.log(cut / (1 - cut))  # one step earlier she is still flagged
     assert explain.counterfactual(m, vals, 0.17, "Glucose", 20.0)["needed"] is None
 
 
@@ -180,16 +195,17 @@ def test_m7_coverage_is_near_its_targets():
     m7 = json.loads((ROOT / "reports" / "metrics.json").read_text())["m7"]
     for a, c in m7["conformal"].items():
         assert abs(c["cov0"] - c["target"]) < 0.03 and abs(c["cov1"] - c["target"]) < 0.03
-    assert m7["coverage"]["coverage_mean"] > 0.85         # the range under-covers its 95% label, but not badly
+    assert m7["coverage"]["coverage_mean"] > 0.85  # the range under-covers its 95% label, but not badly
 
 
 def test_nhanes_table_and_frozen_model():
     from src import external
+
     nh = external.load_table()
     assert len(nh) == 961 and int(nh["Outcome"].sum()) == 37
     assert nh["Age"].min() >= 21 and nh["Glucose"].between(30, 600).all()
     model, cols = external.frozen_model()
-    p = external.predict(model, cols, nh)           # family history is absent in NHANES, so it is filled by the model
+    p = external.predict(model, cols, nh)  # family history is absent in NHANES, so it is filled by the model
     assert p.shape == (961,) and ((p > 0) & (p < 1)).all()
     m8 = json.loads((ROOT / "reports" / "metrics.json").read_text())["m8"]
     assert abs(m8["auc"]["value"] - roc_auc_score(nh["Outcome"], p)) < 1e-9
@@ -198,12 +214,16 @@ def test_nhanes_table_and_frozen_model():
 
 def test_m9_structure_results_and_page_distance():
     from src import structure
+
     m9 = json.loads((ROOT / "reports" / "metrics.json").read_text())["m9"]
-    assert all(v["stability"] < 0.8 for v in m9["scan"].values())            # no group holds steady
+    assert all(v["stability"] < 0.8 for v in m9["scan"].values())  # no group holds steady
     for kind in ["member", "distance", "anomaly"]:
-        assert m9["feature_test"][kind]["p"] > 0.05 and m9["feature_test"][kind]["diff"] < 0.002   # no real improvement
+        assert m9["feature_test"][kind]["p"] > 0.05 and m9["feature_test"][kind]["diff"] < 0.002  # no real improvement
     assert m9["trim_test"]["low"] < 0 < m9["trim_test"]["high"]
-    assert m9["eight_inputs"]["insulin_846"]["rank_of_768"] <= 10 and m9["eight_inputs"]["skinfold_99"]["rank_of_768"] <= 10
+    assert (
+        m9["eight_inputs"]["insulin_846"]["rank_of_768"] <= 10
+        and m9["eight_inputs"]["skinfold_99"]["rank_of_768"] <= 10
+    )
     # the page's distance reference must agree with the Python one, and about 5% of Pima women lie beyond its 95th percentile
     X, _ = load_data()
     ref = structure.reference(X)
@@ -212,12 +232,15 @@ def test_m9_structure_results_and_page_distance():
     d = structure.distance(ex, X)
     assert abs((d > ex["q95"]).mean() - 0.05) < 0.01
     # a woman with very unusual numbers is far beyond the line; a typical woman is not
-    odd = pd.DataFrame([{"Pregnancies": 0, "Glucose": 57, "BloodPressure": 30, "BMI": 55, "DiabetesPedigreeFunction": 2.3, "Age": 67}])
+    odd = pd.DataFrame(
+        [{"Pregnancies": 0, "Glucose": 57, "BloodPressure": 30, "BMI": 55, "DiabetesPedigreeFunction": 2.3, "Age": 67}]
+    )
     assert structure.distance(ex, odd)[0] > ex["q99"]
 
 
 def test_model_card_numbers_match_the_metrics():
     import re
+
     card = (ROOT / "docs" / "MODEL_CARD.md").read_text(encoding="utf-8")
     m = json.loads((ROOT / "reports" / "metrics.json").read_text())
     cur = m["current"]
@@ -231,11 +254,14 @@ def test_model_card_numbers_match_the_metrics():
         assert re.search(rf"\| {re.escape(band['band'])} \| {band['n']} \| {band['auc']:.2f} \|", card), band["band"]
     ext = m["m8"]
     assert f"{ext['auc']['value']:.2f} ({ext['auc']['low']:.2f} to {ext['auc']['high']:.2f})" in card
-    assert f"{ext['calibration']['mean_predicted'] * 100:.0f}% against {ext['calibration']['observed'] * 100:.1f}%" in card
+    assert (
+        f"{ext['calibration']['mean_predicted'] * 100:.0f}% against {ext['calibration']['observed'] * 100:.1f}%" in card
+    )
 
 
 def test_tracking_headline_has_the_numbers_worth_comparing():
     from src import tracking
+
     m = json.loads((ROOT / "reports" / "metrics.json").read_text())
     h = tracking.headline(m)
     assert 0.8 < h["auc"] < 0.9 and h["auc_low"] < h["auc"] < h["auc_high"]

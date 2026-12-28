@@ -9,13 +9,14 @@ The published model is additive in log-odds (a starting value plus one contribut
 explanation below can also be computed exactly, and the exact answer is what SHAP and the counterfactual
 search are checked against.
 """
+
 import warnings
 
 import numpy as np
 import pandas as pd
+from scipy import stats
 from sklearn.base import clone
 from sklearn.metrics import roc_auc_score
-from scipy import stats
 
 from . import nonlinear as nl
 from .contest import corrected_ttest
@@ -24,7 +25,7 @@ from .modeling import SEED
 
 PERM_REPEATS = 5
 N_BOOT = 300
-BMI_POINTS = (24.0, 30.0, 42.0)        # where the BMI curve is read: low, the start of the flat stretch, high
+BMI_POINTS = (24.0, 30.0, 42.0)  # where the BMI curve is read: low, the start of the flat stretch, high
 # "Realistic" limits for a counterfactual. They are deliberately modest: a glucose reading 20 mg/dL lower, or a
 # BMI 10% lower (about 3 points at a BMI of 30). Blood pressure is not searched: the model barely uses it.
 LIMITS = {"Glucose": 20.0, "BMI_share": 0.10}
@@ -79,8 +80,12 @@ def permutation_importance(X, y) -> dict:
     res = {}
     for f, v in drops.items():
         v = np.array(v)
-        res[f] = {"mean": float(v.mean()), "low": float(np.percentile(v, 2.5)), "high": float(np.percentile(v, 97.5)),
-                  "splits_with_a_drop": float((v > 0).mean())}
+        res[f] = {
+            "mean": float(v.mean()),
+            "low": float(np.percentile(v, 2.5)),
+            "high": float(np.percentile(v, 97.5)),
+            "splits_with_a_drop": float((v > 0).mean()),
+        }
     return res
 
 
@@ -149,10 +154,19 @@ def bmi_plateau(X, y) -> dict:
         auc_str.append(roc_auc_score(yt, m.predict_proba(X.iloc[test])[:, 1]))
     n_train = int(len(X) * 0.8)
     test = corrected_ttest(auc_pub, auc_str, n_train, len(X) - n_train)
-    return {"points": list(BMI_POINTS), "estimate": full, "interval": iv, "steady_rise_if_not_flat": steady,
-            "odds": {"24_to_30": float(np.exp(full["low_to_start"])), "30_to_42": float(np.exp(full["plateau"]))},
-            "curve_vs_straight_bmi": {"auc_curve": float(np.mean(auc_pub)), "auc_straight": float(np.mean(auc_str)), **test},
-            "n_boot": N_BOOT}
+    return {
+        "points": list(BMI_POINTS),
+        "estimate": full,
+        "interval": iv,
+        "steady_rise_if_not_flat": steady,
+        "odds": {"24_to_30": float(np.exp(full["low_to_start"])), "30_to_42": float(np.exp(full["plateau"]))},
+        "curve_vs_straight_bmi": {
+            "auc_curve": float(np.mean(auc_pub)),
+            "auc_straight": float(np.mean(auc_str)),
+            **test,
+        },
+        "n_boot": N_BOOT,
+    }
 
 
 # ------------------------------------------------------------------ E17d: SHAP against the exact answer
@@ -164,6 +178,7 @@ def shap_check(X, y) -> dict:
     women) should reproduce that to rounding error. This is a test of the explanation method, not of the model.
     """
     import shap  # optional dependency, imported on use
+
     model = fit_current(X, y)
     med = X.median()
     filled = X.fillna(med)
@@ -179,10 +194,14 @@ def shap_check(X, y) -> dict:
     expected = contrib.to_numpy() - contributions_exact(m, background).mean().to_numpy()
     diff = np.abs(values - expected)
     mean_abs = np.abs(values).mean(axis=0)
-    return {"max_abs_difference": float(diff.max()), "mean_abs_difference": float(diff.mean()),
-            "mean_abs_shap": dict(zip(X.columns, map(float, mean_abs))),
-            "share": dict(zip(X.columns, map(float, mean_abs / mean_abs.sum()))),
-            "n_women": int(len(X)), "n_background": 100}
+    return {
+        "max_abs_difference": float(diff.max()),
+        "mean_abs_difference": float(diff.mean()),
+        "mean_abs_shap": dict(zip(X.columns, map(float, mean_abs))),
+        "share": dict(zip(X.columns, map(float, mean_abs / mean_abs.sum()))),
+        "n_women": int(len(X)),
+        "n_background": 100,
+    }
 
 
 # ------------------------------------------------------------------ E17e: does a different kind of model tell the same story?
@@ -194,17 +213,30 @@ def boosted_story(X, y) -> dict:
     """
     import shap
     from xgboost import XGBClassifier
-    model = XGBClassifier(n_estimators=200, max_depth=3, learning_rate=0.05, subsample=0.8, colsample_bytree=0.8,
-                          eval_metric="logloss", random_state=SEED, n_jobs=1).fit(X, y)
+
+    model = XGBClassifier(
+        n_estimators=200,
+        max_depth=3,
+        learning_rate=0.05,
+        subsample=0.8,
+        colsample_bytree=0.8,
+        eval_metric="logloss",
+        random_state=SEED,
+        n_jobs=1,
+    ).fit(X, y)
     values = shap.TreeExplainer(model).shap_values(X)
     boosted = np.abs(values).mean(axis=0)
     pub = shap_check_cached_share(X, y)
     pub_share = np.array([pub[f] for f in X.columns])
     boosted_share = boosted / boosted.sum()
     rho = float(stats.spearmanr(pub_share, boosted_share).statistic)
-    return {"boosted_share": dict(zip(X.columns, map(float, boosted_share))),
-            "published_share": dict(zip(X.columns, map(float, pub_share))), "spearman": rho,
-            "top_boosted": str(X.columns[int(np.argmax(boosted))]), "top_published": str(X.columns[int(np.argmax(pub_share))])}
+    return {
+        "boosted_share": dict(zip(X.columns, map(float, boosted_share))),
+        "published_share": dict(zip(X.columns, map(float, pub_share))),
+        "spearman": rho,
+        "top_boosted": str(X.columns[int(np.argmax(boosted))]),
+        "top_published": str(X.columns[int(np.argmax(pub_share))]),
+    }
 
 
 _SHARE_CACHE: dict = {}
@@ -280,14 +312,21 @@ def counterfactual_study(X, y, cutoff: float) -> dict:
             b_need.append(b["needed"])
     n = len(flagged)
     # How far above the cut-off the flagged women sit, in risk: a woman at 90% will not be cleared by a small change.
-    return {"cutoff": cutoff, "flagged": int(n), "share_flagged": float(n / len(rows)),
-            "glucose_alone": float(np.mean(g_ok)), "bmi_alone": float(np.mean(b_ok)), "either": float(np.mean(either)),
-            "median_glucose_drop": float(np.median(g_need)) if g_need else None,
-            "median_bmi_drop": float(np.median(b_need)) if b_need else None,
-            "limits": LIMITS,
-            "flagged_risk_median": float(np.median(risk[flagged])),
-            "cleared_by_either_when_risk_below_30": float(np.mean([e for e, i in zip(either, flagged) if risk[i] < 0.30]))
-            if any(risk[i] < 0.30 for i in flagged) else None}
+    return {
+        "cutoff": cutoff,
+        "flagged": int(n),
+        "share_flagged": float(n / len(rows)),
+        "glucose_alone": float(np.mean(g_ok)),
+        "bmi_alone": float(np.mean(b_ok)),
+        "either": float(np.mean(either)),
+        "median_glucose_drop": float(np.median(g_need)) if g_need else None,
+        "median_bmi_drop": float(np.median(b_need)) if b_need else None,
+        "limits": LIMITS,
+        "flagged_risk_median": float(np.median(risk[flagged])),
+        "cleared_by_either_when_risk_below_30": float(np.mean([e for e, i in zip(either, flagged) if risk[i] < 0.30]))
+        if any(risk[i] < 0.30 for i in flagged)
+        else None,
+    }
 
 
 # ------------------------------------------------------------------ the whole milestone

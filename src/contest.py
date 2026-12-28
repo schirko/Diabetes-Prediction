@@ -12,6 +12,7 @@ split by split with the corrected resampled t-test (Nadeau and Bengio, 2003).
 The full contest takes several minutes, so results are saved to
 reports/m4_contest.json and reloaded unless rerun=True.
 """
+
 import json
 import time
 import warnings
@@ -21,7 +22,6 @@ import optuna
 import pandas as pd
 from joblib import Parallel, delayed
 from scipy import stats
-from sklearn.base import clone
 from sklearn.ensemble import HistGradientBoostingClassifier, RandomForestClassifier, StackingClassifier
 from sklearn.impute import SimpleImputer
 from sklearn.linear_model import LogisticRegression
@@ -33,9 +33,9 @@ from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
 from sklearn.svm import SVC
 
+from . import nonlinear as nl
 from .data import ROOT
 from .modeling import SEED
-from . import nonlinear as nl
 
 CACHE = ROOT / "reports" / "m4_contest.json"
 OUTER_FOLDS, OUTER_REPEATS, INNER_FOLDS, N_TRIALS = 5, 3, 3, 30
@@ -62,52 +62,111 @@ def contestants() -> dict:
         PUBLISHED: (lambda p: _curves(), None),
         "Curves, tuned": (
             lambda p: _curves(p["C"], p["n_knots"]),
-            lambda t: {"C": t.suggest_float("C", 0.01, 10, log=True), "n_knots": t.suggest_int("n_knots", 3, 7)}),
+            lambda t: {"C": t.suggest_float("C", 0.01, 10, log=True), "n_knots": t.suggest_int("n_knots", 3, 7)},
+        ),
         "Straight lines, tuned": (
             lambda p: nl.lr_pipeline(c=p["C"]),
-            lambda t: {"C": t.suggest_float("C", 1e-3, 100, log=True)}),
+            lambda t: {"C": t.suggest_float("C", 1e-3, 100, log=True)},
+        ),
         "k-nearest neighbours": (
             lambda p: _scaled(KNeighborsClassifier(n_neighbors=p["k"], weights=p["weights"])),
-            lambda t: {"k": t.suggest_int("k", 5, 75), "weights": t.suggest_categorical("weights", ["uniform", "distance"])}),
+            lambda t: {
+                "k": t.suggest_int("k", 5, 75),
+                "weights": t.suggest_categorical("weights", ["uniform", "distance"]),
+            },
+        ),
         "Support vector machine": (
             lambda p: _scaled(SVC(C=p["C"], gamma=p["gamma"], probability=True, random_state=SEED)),
-            lambda t: {"C": t.suggest_float("C", 0.01, 100, log=True), "gamma": t.suggest_float("gamma", 1e-3, 1, log=True)}),
+            lambda t: {
+                "C": t.suggest_float("C", 0.01, 100, log=True),
+                "gamma": t.suggest_float("gamma", 1e-3, 1, log=True),
+            },
+        ),
         "Random forest": (
-            lambda p: make_pipeline(SimpleImputer(strategy="median"), RandomForestClassifier(
-                n_estimators=300, max_depth=p["max_depth"], min_samples_leaf=p["min_leaf"],
-                max_features=p["max_features"], random_state=SEED, n_jobs=1)),
-            lambda t: {"max_depth": t.suggest_int("max_depth", 2, 12), "min_leaf": t.suggest_int("min_leaf", 1, 30),
-                       "max_features": t.suggest_float("max_features", 0.3, 1.0)}),
+            lambda p: make_pipeline(
+                SimpleImputer(strategy="median"),
+                RandomForestClassifier(
+                    n_estimators=300,
+                    max_depth=p["max_depth"],
+                    min_samples_leaf=p["min_leaf"],
+                    max_features=p["max_features"],
+                    random_state=SEED,
+                    n_jobs=1,
+                ),
+            ),
+            lambda t: {
+                "max_depth": t.suggest_int("max_depth", 2, 12),
+                "min_leaf": t.suggest_int("min_leaf", 1, 30),
+                "max_features": t.suggest_float("max_features", 0.3, 1.0),
+            },
+        ),
         "Gradient boosting": (
             lambda p: HistGradientBoostingClassifier(
-                learning_rate=p["lr"], max_depth=p["depth"], max_iter=p["iters"], l2_regularization=p["l2"],
-                min_samples_leaf=p["min_leaf"], random_state=SEED),
-            lambda t: {"lr": t.suggest_float("lr", 0.01, 0.3, log=True), "depth": t.suggest_int("depth", 2, 6),
-                       "iters": t.suggest_int("iters", 50, 400), "l2": t.suggest_float("l2", 0.0, 10.0),
-                       "min_leaf": t.suggest_int("min_leaf", 5, 60)}),
+                learning_rate=p["lr"],
+                max_depth=p["depth"],
+                max_iter=p["iters"],
+                l2_regularization=p["l2"],
+                min_samples_leaf=p["min_leaf"],
+                random_state=SEED,
+            ),
+            lambda t: {
+                "lr": t.suggest_float("lr", 0.01, 0.3, log=True),
+                "depth": t.suggest_int("depth", 2, 6),
+                "iters": t.suggest_int("iters", 50, 400),
+                "l2": t.suggest_float("l2", 0.0, 10.0),
+                "min_leaf": t.suggest_int("min_leaf", 5, 60),
+            },
+        ),
         "XGBoost": (
             lambda p: _xgb(p),
-            lambda t: {"n": t.suggest_int("n", 50, 400), "depth": t.suggest_int("depth", 2, 6),
-                       "lr": t.suggest_float("lr", 0.01, 0.3, log=True), "subsample": t.suggest_float("subsample", 0.6, 1.0),
-                       "colsample": t.suggest_float("colsample", 0.5, 1.0),
-                       "min_child": t.suggest_float("min_child", 1, 20, log=True),
-                       "reg_lambda": t.suggest_float("reg_lambda", 0.1, 10, log=True)}),
+            lambda t: {
+                "n": t.suggest_int("n", 50, 400),
+                "depth": t.suggest_int("depth", 2, 6),
+                "lr": t.suggest_float("lr", 0.01, 0.3, log=True),
+                "subsample": t.suggest_float("subsample", 0.6, 1.0),
+                "colsample": t.suggest_float("colsample", 0.5, 1.0),
+                "min_child": t.suggest_float("min_child", 1, 20, log=True),
+                "reg_lambda": t.suggest_float("reg_lambda", 0.1, 10, log=True),
+            },
+        ),
         "Neural network": (
-            lambda p: _scaled(MLPClassifier(hidden_layer_sizes=(p["units"],), alpha=p["alpha"],
-                                            learning_rate_init=p["lr"], max_iter=600, early_stopping=True,
-                                            n_iter_no_change=20, random_state=SEED)),
-            lambda t: {"units": t.suggest_int("units", 4, 64, log=True), "alpha": t.suggest_float("alpha", 1e-5, 1, log=True),
-                       "lr": t.suggest_float("lr", 1e-4, 1e-2, log=True)}),
+            lambda p: _scaled(
+                MLPClassifier(
+                    hidden_layer_sizes=(p["units"],),
+                    alpha=p["alpha"],
+                    learning_rate_init=p["lr"],
+                    max_iter=600,
+                    early_stopping=True,
+                    n_iter_no_change=20,
+                    random_state=SEED,
+                )
+            ),
+            lambda t: {
+                "units": t.suggest_int("units", 4, 64, log=True),
+                "alpha": t.suggest_float("alpha", 1e-5, 1, log=True),
+                "lr": t.suggest_float("lr", 1e-4, 1e-2, log=True),
+            },
+        ),
         "Stacked ensemble": (lambda p: stacked_ensemble(), None),
     }
 
 
 def _xgb(p):
     from xgboost import XGBClassifier  # optional dependency, imported on use
+
     # XGBoost accepts missing values directly, so it gets no fill step.
-    return XGBClassifier(n_estimators=p["n"], max_depth=p["depth"], learning_rate=p["lr"], subsample=p["subsample"],
-                         colsample_bytree=p["colsample"], min_child_weight=p["min_child"], reg_lambda=p["reg_lambda"],
-                         eval_metric="logloss", random_state=SEED, n_jobs=1)
+    return XGBClassifier(
+        n_estimators=p["n"],
+        max_depth=p["depth"],
+        learning_rate=p["lr"],
+        subsample=p["subsample"],
+        colsample_bytree=p["colsample"],
+        min_child_weight=p["min_child"],
+        reg_lambda=p["reg_lambda"],
+        eval_metric="logloss",
+        random_state=SEED,
+        n_jobs=1,
+    )
 
 
 def stacked_ensemble():
@@ -119,12 +178,18 @@ def stacked_ensemble():
     members = [
         ("curves", _curves()),
         ("svm", _scaled(SVC(C=1.0, probability=True, random_state=SEED))),
-        ("forest", make_pipeline(SimpleImputer(strategy="median"),
-                                 RandomForestClassifier(n_estimators=300, min_samples_leaf=5, random_state=SEED, n_jobs=1))),
+        (
+            "forest",
+            make_pipeline(
+                SimpleImputer(strategy="median"),
+                RandomForestClassifier(n_estimators=300, min_samples_leaf=5, random_state=SEED, n_jobs=1),
+            ),
+        ),
         ("boosting", HistGradientBoostingClassifier(max_depth=3, learning_rate=0.05, max_iter=200, random_state=SEED)),
     ]
-    return StackingClassifier(members, final_estimator=LogisticRegression(max_iter=1000), cv=5,
-                              stack_method="predict_proba")
+    return StackingClassifier(
+        members, final_estimator=LogisticRegression(max_iter=1000), cv=5, stack_method="predict_proba"
+    )
 
 
 # ----------------------------------------------------------------- one outer split
@@ -208,8 +273,13 @@ def corrected_ttest(a, b, n_train: int, n_test: int) -> dict:
     t = d.mean() / se
     p = 2 * stats.t.sf(abs(t), df=j - 1)
     half = stats.t.ppf(0.975, df=j - 1) * se
-    return {"diff": float(d.mean()), "low": float(d.mean() - half), "high": float(d.mean() + half),
-            "p": float(p), "wins": float((d > 0).mean())}
+    return {
+        "diff": float(d.mean()),
+        "low": float(d.mean() - half),
+        "high": float(d.mean() + half),
+        "p": float(p),
+        "wins": float((d > 0).mean()),
+    }
 
 
 def league_table(results: dict, X, y) -> pd.DataFrame:
@@ -223,15 +293,25 @@ def league_table(results: dict, X, y) -> pd.DataFrame:
     rows = []
     for name, r in results.items():
         auc = np.asarray(r["auc"])
-        own = corrected_ttest(auc, np.zeros_like(auc), n_train, n_test)   # interval for the model's own AUC
+        own = corrected_ttest(auc, np.zeros_like(auc), n_train, n_test)  # interval for the model's own AUC
         cmp = corrected_ttest(auc, base, n_train, n_test)
         oof = np.asarray(r["oof"])
-        rows.append({
-            "model": name, "auc": auc.mean(), "auc_low": own["low"], "auc_high": own["high"],
-            "brier": float(np.mean(r["brier"])), "auc_45plus": float(roc_auc_score(yv[older], oof[older])),
-            "vs_published": cmp["diff"], "vs_low": cmp["low"], "vs_high": cmp["high"], "p_value": cmp["p"],
-            "wins": cmp["wins"], "seconds": r["seconds"],
-        })
+        rows.append(
+            {
+                "model": name,
+                "auc": auc.mean(),
+                "auc_low": own["low"],
+                "auc_high": own["high"],
+                "brier": float(np.mean(r["brier"])),
+                "auc_45plus": float(roc_auc_score(yv[older], oof[older])),
+                "vs_published": cmp["diff"],
+                "vs_low": cmp["low"],
+                "vs_high": cmp["high"],
+                "p_value": cmp["p"],
+                "wins": cmp["wins"],
+                "seconds": r["seconds"],
+            }
+        )
     return pd.DataFrame(rows).set_index("model").sort_values("auc", ascending=False)
 
 

@@ -4,6 +4,7 @@ A pipeline bundles the preparation steps (fill gaps, rescale) with the model,
 so cross-validation re-learns those steps on each training fold. That is what
 keeps information from the test rows out of training.
 """
+
 from sklearn.dummy import DummyClassifier
 from sklearn.ensemble import HistGradientBoostingClassifier, RandomForestClassifier
 from sklearn.impute import SimpleImputer

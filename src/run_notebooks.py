@@ -6,6 +6,7 @@
 Run this after changing anything in src/ or the data, so the saved outputs
 never drift from the code. It stops at the first notebook that raises an error.
 """
+
 import sys
 import time
 

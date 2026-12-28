@@ -3,6 +3,7 @@
 Every candidate uses the six inputs of the current model (D09), sits inside a
 pipeline, and is scored on the same 50 splits as everything else in the project.
 """
+
 import warnings
 
 import numpy as np
@@ -75,10 +76,13 @@ def _splines(columns, n_knots: int = 4):
 
     The columns are clipped to their 1st to 99th percentile range first.
     """
-    return [ClipToRange(columns),
-            ColumnTransformer(
-                [("curve", SplineTransformer(n_knots=n_knots, degree=3, extrapolation="linear"), columns)],
-                remainder="passthrough")]
+    return [
+        ClipToRange(columns),
+        ColumnTransformer(
+            [("curve", SplineTransformer(n_knots=n_knots, degree=3, extrapolation="linear"), columns)],
+            remainder="passthrough",
+        ),
+    ]
 
 
 def lr_pipeline(*steps, c: float = 1.0):
@@ -97,6 +101,7 @@ def curves_model():
 
 def _ebm(interactions: int):
     from interpret.glassbox import ExplainableBoostingClassifier  # optional dependency, imported on use
+
     # outer_bags=4 (default 14) keeps 50 fits to a few minutes
     return ExplainableBoostingClassifier(interactions=interactions, outer_bags=4, random_state=SEED, n_jobs=1)
 
@@ -116,8 +121,12 @@ def candidates(columns) -> dict:
         # Risk may only rise with glucose, BMI and family history. Age and pregnancies are left
         # free because the data shows risk falling again after 55.
         "Boosting, risk can only rise": HistGradientBoostingClassifier(
-            max_depth=3, learning_rate=0.05, max_iter=200, random_state=SEED,
-            monotonic_cst=[1 if c in rising else 0 for c in columns]),
+            max_depth=3,
+            learning_rate=0.05,
+            max_iter=200,
+            random_state=SEED,
+            monotonic_cst=[1 if c in rising else 0 for c in columns],
+        ),
     }
 
 
@@ -137,7 +146,7 @@ def band_specificity(y, p, mask, target: float = 0.85) -> float:
 
 
 def _fit_split(model, X, y, train, test):
-    with warnings.catch_warnings():          # runs in a worker process, so the filter is set here
+    with warnings.catch_warnings():  # runs in a worker process, so the filter is set here
         warnings.simplefilter("ignore")
         fitted = clone(model).fit(X.iloc[train], y.iloc[train])
     return test, fitted.predict_proba(X.iloc[test])[:, 1]
@@ -179,8 +188,14 @@ def compare(X, y, names=None, cv=None) -> tuple:
         auc, brier, p = run_splits(models[name], X, y, cv)
         probs[name] = p
         base_auc = auc if base_auc is None else base_auc
-        row = {"model": name, "auc": auc.mean(), "auc_sd": auc.std(), "brier": brier.mean(),
-               "auc_vs_baseline": (auc - base_auc).mean(), "wins": float((auc > base_auc).mean())}
+        row = {
+            "model": name,
+            "auc": auc.mean(),
+            "auc_sd": auc.std(),
+            "brier": brier.mean(),
+            "auc_vs_baseline": (auc - base_auc).mean(),
+            "wins": float((auc > base_auc).mean()),
+        }
         for (lab, m), short in zip(bands.items(), ["21", "30", "45plus"]):
             row[f"auc_{short}"] = roc_auc_score(y[m], p[m])
         row["spec_45plus"] = band_specificity(y, p, bands["45 and over"])
@@ -190,11 +205,18 @@ def compare(X, y, names=None, cv=None) -> tuple:
 
 def calibration_by_age(X, y, p) -> pd.DataFrame:
     """Average predicted risk against the real rate, in five-year age groups."""
-    groups = pd.cut(X["Age"], [20, 24, 29, 34, 39, 44, 49, 54, 59, 81],
-                    labels=["21-24", "25-29", "30-34", "35-39", "40-44", "45-49", "50-54", "55-59", "60+"])
-    return pd.DataFrame({"women": y.groupby(groups, observed=False).size(),
-                         "actual": y.groupby(groups, observed=False).mean(),
-                         "predicted": pd.Series(p, index=y.index).groupby(groups, observed=False).mean()})
+    groups = pd.cut(
+        X["Age"],
+        [20, 24, 29, 34, 39, 44, 49, 54, 59, 81],
+        labels=["21-24", "25-29", "30-34", "35-39", "40-44", "45-49", "50-54", "55-59", "60+"],
+    )
+    return pd.DataFrame(
+        {
+            "women": y.groupby(groups, observed=False).size(),
+            "actual": y.groupby(groups, observed=False).mean(),
+            "predicted": pd.Series(p, index=y.index).groupby(groups, observed=False).mean(),
+        }
+    )
 
 
 def bootstrap_band_gain(y, p_new, p_old, mask, n: int = 1000) -> list:
@@ -237,14 +259,21 @@ def insulin_retest(X_all, y) -> pd.DataFrame:
     for name, cols in variants.items():
         auc, _, _ = run_splits(lr_pipeline(), Xs[cols], ys, cv)
         base = auc if base is None else base
-        rows.append({"variant": name, "women": int(len(ys)), "auc": auc.mean(), "auc_sd": auc.std(),
-                     "auc_vs_six": (auc - base).mean(), "wins": float((auc > base).mean())})
+        rows.append(
+            {
+                "variant": name,
+                "women": int(len(ys)),
+                "auc": auc.mean(),
+                "auc_sd": auc.std(),
+                "auc_vs_six": (auc - base).mean(),
+                "wins": float((auc > base).mean()),
+            }
+        )
     return pd.DataFrame(rows).set_index("variant")
 
 
 # ----------------------------------------------------------------- export for the web page
-GRID_STEP = {"Pregnancies": 1, "Glucose": 1, "BloodPressure": 1, "BMI": 0.1,
-             "DiabetesPedigreeFunction": 0.01, "Age": 1}
+GRID_STEP = {"Pregnancies": 1, "Glucose": 1, "BloodPressure": 1, "BMI": 0.1, "DiabetesPedigreeFunction": 0.01, "Age": 1}
 
 
 def export_curves_model(X, y) -> dict:
@@ -286,8 +315,10 @@ def export_additive(model, X, y) -> dict:
         "grid": grids,
         "contribution": contribs,
         "range": {f: [float(X[f].min()), float(X[f].max())] for f in features},
-        "check": {"inputs": filled.iloc[pick].to_numpy().tolist(),
-                  "probabilities": model.predict_proba(X.iloc[pick])[:, 1].tolist()},
+        "check": {
+            "inputs": filled.iloc[pick].to_numpy().tolist(),
+            "probabilities": model.predict_proba(X.iloc[pick])[:, 1].tolist(),
+        },
     }
 
 

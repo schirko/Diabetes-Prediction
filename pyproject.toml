@@ -18,6 +18,7 @@ unfixable = ["ERA001"]            # never delete a comment automatically
 # This project's own additions, with the reason:
 "src/**" = ["T20"]                     # the pipeline's command-line steps (evaluate, run_notebooks, build_site) report with print
 "tools/**" = ["T20", "S603"]           # make_notebooks and freeze_lock are command-line tools; freeze_lock runs pip freeze
+"tools/make_notebooks.py" = ["T20", "S603", "C408"]   # the notebook definitions use dict(h=..., look=...) on purpose: it reads like a form
 "deck/**" = ["T20"]                    # the deck build reports its checks with print
 
 [tool.intellidec.baseline]

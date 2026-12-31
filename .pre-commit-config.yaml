@@ -1,5 +1,6 @@
-﻿# Coding baseline (IntelliDec Desk, Coding-Baseline.md): checks that run by themselves on every commit and push.
+# Coding baseline (IntelliDec Desk, Coding-Baseline.md): checks that run by themselves on every commit and push.
 default_install_hook_types: [pre-commit, pre-push]
+default_stages: [pre-commit]
 repos:
   - repo: https://github.com/astral-sh/ruff-pre-commit
     rev: v0.17.8

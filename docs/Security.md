@@ -1,5 +1,5 @@
 # Security: Diabetes Prediction
-IntelliDec LLC | Last updated: 2026-12-24
+IntelliDec LLC | Last updated: 2026-12-30
 
 Kept out of the published documents list on purpose: the project's site folder is public (see E43).
 
@@ -155,5 +155,5 @@ A PC-only project can give its reason once here and mark those rows Doesn't appl
 | ID | Check | Applies to | Status | Evidence | Task |
 |---|---|---|---|---|---|
 | S45 | Before each push | All | Done | *Checklist before each push* above, with the secret-pattern line (this file, created 2026-12-24); tests run before each push |  |
-| S46 | Repository settings | All | Partly | Repository is public, as intended for the portfolio's "view code" links (owner confirmed 2026-12-24); so GitHub's own secret scanning applies. The history scan is dated in S35 and found nothing real. Dependabot alerts and deploy-key access still to check and record | E49 |
+| S46 | Repository settings | All | Done | Repository is public, as intended for the portfolio's "view code" links (owner confirmed 2026-12-24); GitHub's own secret scanning applies. The history scan is dated in S35 and found nothing real. The owner confirmed on 2026-12-30 that Dependabot alerts are on, deploy keys and tokens were checked, and secret scanning is on. GitHub reported 2 moderate dependency alerts the same day; they are tracked in E72 | E72 |
 | S47 | The PC | All (Shared) | Shared | Recorded once in IntelliDec Desk's Security.md |  |

@@ -13,10 +13,6 @@ Last updated: 2026-12-27
 
 | # | Type | Description | Priority |
 |---|---|---|---|
-| E36 | Enhancement | Write Project-Brief.md (what the project is for, who it is for, what done looks like), after the fact | Medium |
-| E37 | Enhancement | Write Fallback-Guide.md: rebuild the code and local setup from scratch; link to DISASTER_RECOVERY.md. Keep it out of the published docs list (the site folder is public) | Medium |
-| E38 | Enhancement | Write Training-Guide.md: set up and run the project from a known-good state, step by step, and a monthly Upkeep list (updates, audit) | Medium |
-| E39 | Enhancement | Write Learning-Guide.md in plain language, with a "Rules for working on this project" section (one line each, with why) | Medium |
 | E40 | Enhancement | Owner: OK to rename ENHANCEMENTS_AND_BUGS.md to Enhancements-and-Bugs.md (the name the Desk reads). It touches `src/build_site.py`, the page template and links, so it waits for the owner's OK | Medium |
 | E41 | Enhancement | Desk: instructions v15 say the owner's name may appear on pages of the employer portfolio, but this project's published docs (docs/*.md) are also its documents and must use "the owner". Suggest the standard say which rule wins for documents published on the portfolio | Low |
 | E42 | Enhancement | Desk: the Docs letter lists Docs standard and Instructions lines but not the Security checklist line, while the instructions require all three. Suggest the letter lists all three | Low |
@@ -26,7 +22,6 @@ Last updated: 2026-12-27
 | E46 | Enhancement | Raise the image library to a fixed release when one is published, and re-run pip-audit on the lock file monthly (S21) | Low |
 | E47 | Enhancement | Dated update run: `pip list --outdated`, raise pins on purpose, run tests, refresh `requirements-lock.txt`, record the date. Also line up the CI Python version (3.12) with the PC (3.14.7) or record why they differ (S20) | Medium |
 | E48 | Enhancement | Fresh-clone restore test, dated: clone the repo, install, run the tests and the page build; record the date and result in DISASTER_RECOVERY.md section 13 (S34) | Medium |
-| E49 | Enhancement | Owner: on GitHub, turn on Dependabot alerts (Settings, Advanced Security), check deploy keys and tokens, and confirm secret scanning is on; record the date (S46). Repository confirmed public 2026-12-24. GitHub reported 2 moderate Dependabot alerts on 2026-12-30 (seen on push): review them and update the affected packages in `requirements.txt` and the lock file (E62 re-runs pip-audit) | High |
 | E50 | Enhancement | Owner: list the listening ports on the PC while `mlflow ui` and PyCharm's Jupyter are running, and record only the Python, MLflow and Jupyter lines (S53) | Medium |
 | E51 | Enhancement | After the host (Schirko) records its header and TLS checks, re-check this project's pages live and record the date; add a ZAP baseline scan if the host does one (S36) | Low |
 | E52 | Enhancement | Names sweep: change the owner's name to "the owner" in this project's documents and README, keeping paths, URLs and account IDs and keeping quoted history as the instructions say (see E41 for the published docs) | Low |
@@ -37,6 +32,10 @@ Last updated: 2026-12-27
 | E63 | Enhancement | Desk: coding baseline item 4 says `requirements.txt` pins exact versions, but this project keeps loose requirements plus a full lock file (`requirements-lock.txt`, 185 packages, refreshed by `tools/freeze_lock.py`) and does not deploy anything. Suggest the baseline accept a lock file for a project that doesn't deploy, and say which file `pip-audit` reads | Medium |
 | E64 | Enhancement | Desk: baseline Ruff rule T20 forbids `print` in app code, but this project's pipeline steps (`src/evaluate.py`, `run_notebooks.py`, `build_site.py`, `deck/`) are command-line programs that report with print. Added per-file ignores in `pyproject.toml` with the reason; suggest the baseline's default ignores say command-line programs outside `scripts/` may print | Low |
 | E68 | Enhancement | Desk: coding baseline `.pre-commit-config.yaml` template, add `default_stages: [pre-commit]` (the tests hook already sets `pre-push`). Without it `default_install_hook_types: [pre-commit, pre-push]` also runs Ruff, gitleaks and the notebook check at push, where Ruff fails on old code and gitleaks `--staged` has nothing to scan. Also add an adoption step for excluding a frozen original file (here `Diabetes.ipynb`) from Ruff and the hooks | Medium |
+| E69 | Enhancement | Owner: confirm or change the goals and 3, 6 and 12 month measures in Project-Brief.md section 3 (they were proposed after the fact) | Low |
+| E70 | Enhancement | DISASTER_RECOVERY.md section 4 (A1 and A2) repeats the new-PC steps now in Fallback-Guide.md; make section 4 short and link to the Fallback Guide for the PC steps, keeping the test in `tests/test_disaster_recovery_doc.py` passing (the standard says not to write the same steps twice) | Low |
+| E71 | Enhancement | Standard 3.14: each notebook's first code cell prints the computer name, Python version and date it ran. Add it in `tools/make_notebooks.py` and re-run `python -m src.run_notebooks` (touches all 11 notebooks, so do it with the next notebook change) | Low |
+| E72 | Bug | Review the 2 moderate Dependabot alerts GitHub reported on 2026-12-30 (repository Security tab, Dependabot). Match them to the first monthly `pip-audit` (E62), raise the affected packages in `requirements.txt` and `requirements-lock.txt`, run the tests and `python -m src.evaluate`, and note the result in DECISIONS.md if the numbers move | High |
 
 ## Closed
 
@@ -98,6 +97,11 @@ Last updated: 2026-12-27
 | E66 | Enhancement | Coding baseline files added: `.pre-commit-config.yaml`, `baseline/` (three scripts), the Ruff section in `pyproject.toml`, `requirements-dev.txt`; checked in a fresh clone (scripts pass Ruff, notebook check passes all 11 notebooks, 37 tests pass) [docs adoption] | Medium | 2026-12-27 |
 | E67 | Enhancement | Letter "copy your Claude project's .md files": this Project's files list is empty, so nothing to copy; `docs/claude-project-files/_index.md` records that [docs adoption] | Low | 2026-12-27 |
 | E60 | Enhancement | Owner: finish adopting the coding baseline on the PC: gitleaks installed, hooks installed (`pre-commit install`), run once over everything; formatting committed on its own (c24c09c, hooks skipped, see Development Guide 2026-12-30); `default_stages` fix in 09f2cdd [docs adoption] | High | 2026-12-30 |
+| E36 | Enhancement | Project-Brief.md written after the fact (goals proposed, owner to confirm: E69) [docs adoption] | Medium | 2026-12-30 |
+| E37 | Enhancement | Fallback-Guide.md written (kept out of the published docs list) [docs adoption] | Medium | 2026-12-30 |
+| E38 | Enhancement | Training-Guide.md written, with the monthly, quarterly and yearly Upkeep lists [docs adoption] | Medium | 2026-12-30 |
+| E39 | Enhancement | Learning-Guide.md written, with 22 rules for working on this project [docs adoption] | Medium | 2026-12-30 |
+| E49 | Enhancement | Owner: GitHub settings checked and recorded: Dependabot alerts on, deploy keys and tokens checked, secret scanning on (S46 now Done). The 2 moderate alerts GitHub reported on 2026-12-30 are E72 | High | 2026-12-30 |
 
 B01 to B09 were found in the original college notebook (`Diabetes.ipynb`) and are fixed in the rebuild. The original file is kept unchanged as the "before".
 

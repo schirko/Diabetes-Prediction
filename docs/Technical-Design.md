@@ -1,7 +1,7 @@
 # Technical Design: Diabetes Prediction (page title: Diabetes Risk Screening, Tested Honestly)
 
-- **Last updated:** 2026-12-27
-- **Matches code at:** 9f750fc (the baseline files in section 7 are new and not yet committed)
+- **Last updated:** 2026-12-30
+- **Matches code at:** ba7172f (the later commits change documents only)
 - **Template version:** 4
 
 ## 1. Overview
@@ -91,25 +91,25 @@ All 14 rules have a test.
 
 | Decision | Why, in one line | Decisions table row | Learning Guide (if any) |
 |---|---|---|---|
-| The model runs in the browser from lookup tables | No server to host or patch | Development Guide section 3 (D02, D34 in DECISIONS.md) | not written yet (E39) |
-| Notebooks are the source; shared code in `src/` | Saved outputs can't drift from code | Development Guide section 3 (D05) | not written yet (E39) |
-| Every number comes from `reports/` and is tested | Page, deck and docs can't disagree | Development Guide section 3 (D35, D37) | not written yet (E39) |
+| The model runs in the browser from lookup tables | No server to host or patch | Development Guide section 3 (D02, D34 in DECISIONS.md) | Learning-Guide.md section 4 |
+| Notebooks are the source; shared code in `src/` | Saved outputs can't drift from code | Development Guide section 3 (D05) | Learning-Guide.md section 4 |
+| Every number comes from `reports/` and is tested | Page, deck and docs can't disagree | Development Guide section 3 (D35, D37) | Learning-Guide.md section 4 |
 
 ## 7. Quality
 
 - **Tests:** `python -m pytest -q` runs 37 tests (project 21, deck 6, DR document 6, portfolio links 4); all 37 pass in Claude's workspace on a fresh clone at 9f750fc plus the new documents (2026-12-24). On the owner's PC the full suite is run before each push.
-- **Coding baseline** (Coding-Baseline.md, standard 3.20), state on 2026-12-27:
+- **Coding baseline** (Coding-Baseline.md, standard 3.20), state on 2026-12-30:
 
 | Item | State |
 |---|---|
-| 1, 2. Pre-commit, gitleaks | Files added (`.pre-commit-config.yaml`, `baseline/`); not installed on the PC yet (E60). History scan for secrets done 2026-12-24 (Security.md S35) |
-| 3. One Ruff rule set | `pyproject.toml` section added; about 350 findings in old code (E61); the three `baseline/` scripts are clean |
+| 1, 2. Pre-commit, gitleaks | Installed and run on the PC (E60 closed 2026-12-30): Ruff, gitleaks and the notebook check on commit, the tests on push. The formatting-only commit c24c09c and its push skipped the hooks once because old code still had findings (logged in the Development Guide). History scan for secrets done 2026-12-24 (Security.md S35) |
+| 3. One Ruff rule set | `pyproject.toml`; the original `Diabetes.ipynb` is excluded; about 168 findings remain in old code (E61), fixed as files are touched; the three `baseline/` scripts are clean |
 | 4. Pinned, checked dependencies | `requirements-lock.txt` pins all 185 packages and `pip-audit` was run 2026-12-24; `requirements.txt` stays loose (Desk feedback E63); tools in `requirements-dev.txt` |
 | 5. A test for every business rule | Yes, section 5 |
 | 6. Settings in one place | The one machine setting, `SITE_DIR`, is in `.env`; method constants sit in code beside their explanation (`src/decision.py`, `src/modeling.py`) |
-| 7. Notebooks run top to bottom | The commit check passes all 11 notebooks (2026-12-27); the first monthly re-run is E62; no notebook is listed as unable to re-run yet |
+| 7. Notebooks run top to bottom | The commit check passes all 11 notebooks (2026-12-27); the first code cell does not yet print where and when it ran (E71); the first monthly re-run is E62; no notebook is listed as unable to re-run yet |
 | 8. Fixed, recorded seeds | `SEED = 42` in `src/modeling.py`, saved in `reports/metrics.json` |
-| 9. Tests before every push | Pre-push hook added with the files; active once E60 is done |
+| 9. Tests before every push | Pre-push hook active (2026-12-30); it passed on the last two pushes |
 | 10. Numbers from saved results | Yes, BR-14 |
 
 - **Performance and limits:** the full evaluation and all notebooks take several minutes on the owner's PC (not timed here); the site is about 16.7 MB in 52 files (build 2026-12-24).
@@ -120,10 +120,10 @@ All 14 rules have a test.
 
 ### Known gaps
 
-- Pre-commit hooks and gitleaks not installed on the PC (E60).
-- About 350 Ruff findings in old code (E61).
+- About 168 Ruff findings in old code (E61).
 - Monthly routine not yet run or logged (E62).
 - `requirements.txt` is not pinned (E63).
+- Two moderate dependency alerts to review (E72); notebooks' first cell doesn't print where they ran (E71).
 - The page's one inline script and style block the host's strict Content-Security-Policy (E45).
 
 ### Code reviews

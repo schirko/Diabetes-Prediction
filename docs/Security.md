@@ -1,5 +1,5 @@
 # Security: Diabetes Prediction
-IntelliDec LLC | Last updated: 2026-12-30
+IntelliDec LLC | Last updated: 2027-01-01
 
 Kept out of the published documents list on purpose: the project's site folder is public (see E43).
 

@@ -33,7 +33,7 @@ This file keeps no secrets. The project has none; its one setting, `SITE_DIR`, i
    If the lock file won't install (a different Python, or a withdrawn package), install `requirements.txt` instead and follow DISASTER_RECOVERY.md section 7 to check the numbers.
 3. **Presentation tools (only to rebuild the deck).** `python -m playwright install chromium`. The finished deck is committed in `deck/dist/`, so the site build needs no browser.
 4. **Point PyCharm at the environment.** Settings, Project, Python Interpreter, choose `B:\Development\Python\Diabetes-Prediction\.venv\Scripts\python.exe`. The `ipykernel` package is installed, so notebooks run in PyCharm with that interpreter.
-5. **Create the settings file.** Copy `.env.example` to `.env`. It holds one line, `SITE_DIR`, the folder the page is written to (`B:\Development\Python\Schirko\scott\diabetes-prediction`). Change it only if the Schirko folder is elsewhere. `.env` is git-ignored.
+5. **Create the settings file.** Copy `.env.example` to `.env`. It holds two lines: `SITE_DIR`, the folder the page is written to, and `NOTEBOOK_LABEL`, printed by each notebook's first cell (standard 3.14). It (`B:\Development\Python\Schirko\scott\diabetes-prediction`). Change it only if the Schirko folder is elsewhere. `.env` is git-ignored.
 6. **Install the commit checks (coding baseline).**
    ```powershell
    winget install Gitleaks.Gitleaks

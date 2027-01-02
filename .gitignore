@@ -15,3 +15,5 @@ data/nhanes/
 mlflow.db
 mlruns/
 mlartifacts/
+# Security details from code reviews (git-ignored until the second review confirms items fixed)
+docs/code-reviews/Security-Details.md

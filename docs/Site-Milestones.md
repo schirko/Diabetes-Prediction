@@ -5,10 +5,10 @@ The plan to "Live", in the Desk's format. The narrative plan, with each mileston
 ## Current Status
 
 - **Status:** Done
-- **Updated:** 2026-12-30
+- **Updated:** 2027-01-01
 - **Summary:** All 11 milestones are done and the project page is live at https://schirko.com/scott/diabetes-prediction/; the open work is security follow-ups and clean-up of old code (see Enhancements-and-Bugs).
-- **Docs standard:** 14
-- **Instructions:** 17
+- **Docs standard:** 15
+- **Instructions:** 18
 - **Security checklist:** 3
 
 | # | Milestone | Status | Target date | Done date |

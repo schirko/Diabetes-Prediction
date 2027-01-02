@@ -85,7 +85,7 @@ The build does these; the tests and the Schirko site check them. See DISASTER_RE
 1. Add the row to `docs/MILESTONES.md` and to `docs/Site-Milestones.md` (same status and date; a test to keep them in step is E54).
 2. Open items go on the task list, `docs/ENHANCEMENTS_AND_BUGS.md`; finished ones move to its Closed table with the date.
 3. Record each decision in `docs/DECISIONS.md` (next D number) and, if it shapes the structure, in the Development Guide's Decisions table.
-4. A new notebook is added in `tools/make_notebooks.py`, then run by `src.run_notebooks`. The standard asks a notebook's first code cell to print the computer name, Python version and date it ran; the existing notebooks don't yet (E71), so give new ones that cell.
+4. A new notebook is added in `tools/make_notebooks.py`, then run by `src.run_notebooks`. The standard asks a notebook's first code cell to print a label from `.env` (never the computer's name), the Python version and the date it ran; the existing notebooks don't yet (E71), so give new ones that cell.
 5. A new command, package, ignored file, setting or outside data file goes into DISASTER_RECOVERY.md in the same commit (a test fails otherwise).
 
 ## 6. Upkeep
@@ -96,7 +96,7 @@ Each one done is logged in the Development Guide's change log, with what was che
 
 | Job | How |
 |---|---|
-| Dependency check | `python -m pip_audit -r requirements-lock.txt`. Read each finding: update the package if a fixed version exists (then `python tools/freeze_lock.py`, the full tests, and `python -m src.evaluate` per DISASTER_RECOVERY.md section 7), or write down why it can't be reached |
+| Dependency check | `python -m pip_audit -r requirements-lock.txt` and `python -m pip_audit -r requirements-dev.txt`. Read each finding: update the package if a fixed version exists (then `python tools/freeze_lock.py`, the full tests, and `python -m src.evaluate` per DISASTER_RECOVERY.md section 7), or write down why it can't be reached |
 | Notebooks still run | `python baseline\rerun_notebooks.py`. A notebook that can't be re-run is listed in `pyproject.toml` under `[tool.intellidec.baseline] no_rerun` with its reason |
 | GitHub alerts | Open the repository's Security tab, Dependabot, and match each alert to the pip-audit result |
 | Live checks | The three `curl.exe` lines in section 3, step 8 |

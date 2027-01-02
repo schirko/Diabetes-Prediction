@@ -1,8 +1,8 @@
 # Technical Design: Diabetes Prediction (page title: Diabetes Risk Screening, Tested Honestly)
 
-- **Last updated:** 2026-12-30
+- **Last updated:** 2027-01-01
 - **Matches code at:** ba7172f (the later commits change documents only)
-- **Template version:** 4
+- **Template version:** 5
 
 ## 1. Overview
 
@@ -89,7 +89,7 @@ All 14 rules have a test.
 
 ## 6. Key design decisions
 
-| Decision | Why, in one line | Decisions table row | Learning Guide (if any) |
+| Decision | Why, in one line | Decisions table row, or the project's decision log | Learning Guide (if any) |
 |---|---|---|---|
 | The model runs in the browser from lookup tables | No server to host or patch | Development Guide section 3 (D02, D34 in DECISIONS.md) | Learning-Guide.md section 4 |
 | Notebooks are the source; shared code in `src/` | Saved outputs can't drift from code | Development Guide section 3 (D05) | Learning-Guide.md section 4 |

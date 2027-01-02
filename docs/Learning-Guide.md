@@ -91,12 +91,12 @@ One line each, with why. This is the one place these rules live.
 11. **A new command, package, ignored file, setting or outside data file updates `DISASTER_RECOVERY.md` in the same commit.** A test fails if it doesn't.
 12. **Keep Security.md, Fallback-Guide.md, Training-Guide.md, Learning-Guide.md, Project-Brief.md and Technical-Design.md out of the published list** (`DOCS` in `src/build_site.py`). The site folder is public and these name the project's internals. Open weaknesses are never described in detail anywhere.
 13. **`Diabetes.ipynb` stays unchanged.** It is the original college notebook, the "before". The Ruff and pre-commit checks skip it on purpose.
-14. **Documents say "the owner", never a person's name.** Names inside paths, addresses and account names stay as they are.
+14. **Documents say "the owner", never a person's name.** The portfolio at `schirko.com/scott` may show the owner's name and photo, never his personal email. Names inside paths, addresses and account names stay as they are.
 15. **Old code is brought up to the coding baseline only when it is touched** (E61), never in a big rewrite. New and changed code meets it.
 16. **Run the tests after each change and the full suite before each push.** The push hook runs them; the commit hook runs Ruff, gitleaks and the notebook check. Skip the hooks only with a stated reason, logged in the Development Guide.
 17. **The owner runs git.** After changes, give him the commands in one or two blocks that start with `cd` and the environment activation. Commit messages end with the Co-Authored-By and Claude-Session lines.
-18. **No helper agents unless the owner asks.** He watches his usage.
-19. **Notebooks are run in PyCharm.** Give PyCharm steps, not a browser Jupyter.
+18. **Helpers are welcome** for side-by-side work (searching, reading, checking, running a local model over many items). Decisions, hard-to-undo changes and anything that reaches outside this PC stay with the chat and the owner.
+19. **Notebooks are run in PyCharm**, or from the terminal with `nbconvert` for long runs. Give PyCharm steps unless a terminal run is needed.
 20. **Explain results in plain language:** how to read it, what it means, what we were looking for, and what's next.
 21. **The page title is one constant,** `PROJECT_NAME` in `src/build_site.py`. The folder, repository, address and Desk project name keep the original "Diabetes Prediction".
 22. **Python 3.14 on the PC, 3.12 in GitHub Actions.** Anything that works only on one is a bug to report, not hide.

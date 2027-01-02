@@ -7,7 +7,7 @@ Milestones are described in [MILESTONES.md](MILESTONES.md); the Desk's format of
 Old items closed before 2026-12-24 show "—" for Priority and, where the date was not written down, for Closed.
 An item that needs the owner starts "Owner:". An item that is feedback for IntelliDec Desk starts "Desk:".
 
-Last updated: 2026-12-27
+Last updated: 2027-01-01
 
 ## Open
 
@@ -28,13 +28,13 @@ Last updated: 2026-12-27
 | E53 | Enhancement | Owner: the seven old copies of these documents were in the previous Claude project's files (last updated 2026-11-29) and are out of date; this Project's own files list is empty (checked 2026-12-27). In the old Project, replace each with a one-line pointer to the local file, or delete them | Low |
 | E54 | Enhancement | Add a test that keeps Site-Milestones.md in step with MILESTONES.md (same milestones, same status and dates) | Low |
 | E61 | Enhancement | Baseline: Ruff reports about 350 findings in old code (mostly style: `dict()` calls, unsorted imports, `zip` without `strict`, unused imports). One low-priority task: fix as files are touched, never in a big rewrite. Re-count after E60 | Low |
-| E62 | Enhancement | Run the first monthly routine (`python -m pip_audit -r requirements-lock.txt`, then `python baseline\rerun_notebooks.py`), log it in the Development Guide, and list any notebook that can't be re-run in `pyproject.toml` with its reason | Medium |
-| E63 | Enhancement | Desk: coding baseline item 4 says `requirements.txt` pins exact versions, but this project keeps loose requirements plus a full lock file (`requirements-lock.txt`, 185 packages, refreshed by `tools/freeze_lock.py`) and does not deploy anything. Suggest the baseline accept a lock file for a project that doesn't deploy, and say which file `pip-audit` reads | Medium |
+| E62 | Enhancement | Run the first monthly routine (`python -m pip_audit -r requirements-lock.txt`, `python -m pip_audit -r requirements-dev.txt`, then `python baseline\rerun_notebooks.py`), log it in the Development Guide, and list any notebook that can't be re-run in `pyproject.toml` with its reason | Medium |
+| E63 | Enhancement | Desk: coding baseline item 4 (standard 15) now says "or a lock file, for a project that deploys" and adds pip-audit on dev too. This project uses a lock file and doesn't deploy; the lock-file wording fits. Remaining question: should `requirements.txt` also pin exact versions for a project that doesn't deploy? Currently it's loose. Close when the owner decides | Low |
 | E64 | Enhancement | Desk: baseline Ruff rule T20 forbids `print` in app code, but this project's pipeline steps (`src/evaluate.py`, `run_notebooks.py`, `build_site.py`, `deck/`) are command-line programs that report with print. Added per-file ignores in `pyproject.toml` with the reason; suggest the baseline's default ignores say command-line programs outside `scripts/` may print | Low |
 | E68 | Enhancement | Desk: coding baseline `.pre-commit-config.yaml` template, add `default_stages: [pre-commit]` (the tests hook already sets `pre-push`). Without it `default_install_hook_types: [pre-commit, pre-push]` also runs Ruff, gitleaks and the notebook check at push, where Ruff fails on old code and gitleaks `--staged` has nothing to scan. Also add an adoption step for excluding a frozen original file (here `Diabetes.ipynb`) from Ruff and the hooks | Medium |
 | E69 | Enhancement | Owner: confirm or change the goals and 3, 6 and 12 month measures in Project-Brief.md section 3 (they were proposed after the fact) | Low |
 | E70 | Enhancement | DISASTER_RECOVERY.md section 4 (A1 and A2) repeats the new-PC steps now in Fallback-Guide.md; make section 4 short and link to the Fallback Guide for the PC steps, keeping the test in `tests/test_disaster_recovery_doc.py` passing (the standard says not to write the same steps twice) | Low |
-| E71 | Enhancement | Standard 3.14: each notebook's first code cell prints the computer name, Python version and date it ran. Add it in `tools/make_notebooks.py` and re-run `python -m src.run_notebooks` (touches all 11 notebooks, so do it with the next notebook change) | Low |
+| E71 | Enhancement | Standard 3.14 (updated in v15): each notebook's first code cell prints a label from `.env` (never the computer's name), the Python version and the date it ran. The `.env.example` now has `NOTEBOOK_LABEL=Diabetes-Prediction`. Add this cell in `tools/make_notebooks.py`, re-run the notebooks and commit after they run (touches all 11, so do it with the next notebook change) | Low |
 | E72 | Bug | Review the 2 moderate Dependabot alerts GitHub reported on 2026-12-30 (repository Security tab, Dependabot). Match them to the first monthly `pip-audit` (E62), raise the affected packages in `requirements.txt` and `requirements-lock.txt`, run the tests and `python -m src.evaluate`, and note the result in DECISIONS.md if the numbers move | High |
 
 ## Closed

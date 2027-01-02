@@ -72,4 +72,4 @@ Not recorded: no competitor research was kept. The alternatives, named generally
 
 ## 8. Brand
 
-None. The project is shown on the owner's employer portfolio at `schirko.com/scott`, which is the one place his name may appear. It does not sit under an IntelliDec business and is not for sale. If it ever becomes a business, the standard's business documents are added then and the change recorded in the Development Guide.
+None. The project is shown on the owner's employer portfolio at `schirko.com/scott`, which is the one place his name and photo may appear (never his personal email). It does not sit under an IntelliDec business and is not for sale. If it ever becomes a business, the standard's business documents are added then and the change recorded in the Development Guide.
